@@ -192,6 +192,7 @@ body.player .top .tabs,body.player .top .tools,body.player .stage,body.player .k
   <div class="tools">
     <button class="chip" id="helpBtn" aria-haspopup="dialog">How it works</button>
     <button class="chip" id="codeBtn" hidden>Join code</button>
+    <button class="chip" id="themeBtn" aria-pressed="false">Play theme</button>
     <button class="chip" id="snd" aria-pressed="true">Sound on</button>
     <button class="chip" id="setBtn" aria-expanded="false" aria-controls="setup">Host setup</button>
   </div>
@@ -267,7 +268,7 @@ body.player .top .tabs,body.player .top .tools,body.player .stage,body.player .k
    <li><b>Invite everyone</b><span>Press <em>Start collecting answers</em>, then <em>Join code</em> to put the code and QR code on screen. People scan it or open the link. No sign-in.</span></li>
    <li><b>Everyone answers</b><span>Each person types their name, picks a team and gives their top 3 for each question. Nobody sees anyone else's answers.</span></li>
    <li><b>Build the board</b><span>Press <em>Close answers</em>, then <em>Build the board from answers</em>. The more people who gave an answer, the more points it's worth.</span></li>
-   <li><b>Play</b><span>Share your screen. Teams guess what the group said. Click a tile (or press 1 to 8) to reveal it, <em>Strike</em> for a wrong guess, and <em>Award</em> the round's points to the team that won it.</span></li>
+   <li><b>Play</b><span>Share your screen. The theme music starts when you leave the join code screen (or press <em>Play theme</em>) and fades out when you reveal the first tile. Teams guess what the group said. Click a tile (or press 1 to 8) to reveal it, <em>Strike</em> for a wrong guess, and <em>Award</em> the round's points to the team that won it.</span></li>
   </ol>
   <p class="htip">Each revealed answer shows who said it, so ask them about it. Close Host setup before you share your screen, because it shows every answer.</p>
   <div class="bar"><button class="btn gold" value="setup" id="helpSetup">Open Host setup</button><button class="btn ghost" value="close">Got it</button></div>
@@ -337,6 +338,41 @@ const bank=r=>r.rv.reduce((s,i)=>s+(+r.a[i]?.v||0),0)*r.m;
 const score=t=>S.teams[t].adj+S.rounds.reduce((s,r)=>s+(r.aw&&r.aw.t===t?r.aw.p:0),0);
 
 function tone(f,d,type,at,vol){try{ac=ac||new (window.AudioContext||window.webkitAudioContext)();const t=ac.currentTime+at,o=ac.createOscillator(),g=ac.createGain();o.type=type;o.frequency.value=f;g.gain.setValueAtTime(vol,t);g.gain.exponentialRampToValueAtTime(.001,t+d);o.connect(g).connect(ac.destination);o.start(t);o.stop(t+d)}catch(e){}}
+/* ---------- theme music: original 8-bar loop, synthesised ---------- */
+const THEME=(()=>{
+  const BPM=132,B=60/BPM,BAR=4*B,LOOP=8*BAR;
+  const hz=m=>440*2**((m-69)/12);
+  const MEL=[[[0,67,.5],[.5,72,.5],[1,76,.5],[1.5,79,1],[3,76,.5],[3.5,79,.5]],[[0,81,1],[1,79,.5],[1.5,76,.5],[2,72,1],[3,76,1]],
+    [[0,77,.5],[.5,76,.5],[1,74,.5],[1.5,72,1],[3,69,.5],[3.5,72,.5]],[[0,74,1.5],[1.5,71,.5],[2,67,1],[3,71,.5],[3.5,74,.5]],
+    [[0,76,.5],[.5,79,.5],[1,84,1],[2,83,.5],[2.5,81,.5],[3,79,1]],[[0,81,.5],[.5,79,.5],[1,76,.5],[1.5,73,1],[3,76,1]],
+    [[0,77,.5],[.5,74,.5],[1,72,.5],[1.5,74,.5],[2,79,.5],[2.5,77,.5],[3,74,.5],[3.5,71,.5]],[[0,72,1],[1,79,.5],[1.5,84,2]]];
+  const CH=[[60,64,67],[57,60,64],[57,60,65],[55,59,62],[60,64,67],[57,61,64,67],[57,60,62,65],[60,64,67]];
+  const ROOT=[48,45,41,43,48,45,38,48];
+  let ctx,master,noise,timer=null,on=false,next=0;
+  function voice(type,f,t,d,vol,cut){const o=ctx.createOscillator(),g=ctx.createGain();o.type=type;o.frequency.value=f;
+    let n=o;if(cut){const fl=ctx.createBiquadFilter();fl.type="lowpass";fl.frequency.value=cut;o.connect(fl);n=fl}
+    g.gain.setValueAtTime(0,t);g.gain.linearRampToValueAtTime(vol,t+.012);g.gain.setValueAtTime(vol,t+d*.7);g.gain.exponentialRampToValueAtTime(.0008,t+d);
+    n.connect(g).connect(master);o.start(t);o.stop(t+d+.02);return o}
+  function drum(t,kind){if(kind==="k"){const o=ctx.createOscillator(),g=ctx.createGain();o.frequency.setValueAtTime(140,t);o.frequency.exponentialRampToValueAtTime(45,t+.12);g.gain.setValueAtTime(.9,t);g.gain.exponentialRampToValueAtTime(.001,t+.18);o.connect(g).connect(master);o.start(t);o.stop(t+.2);return}
+    const src=ctx.createBufferSource(),f=ctx.createBiquadFilter(),g=ctx.createGain();src.buffer=noise;f.type=kind==="s"?"bandpass":"highpass";f.frequency.value=kind==="s"?1800:7000;
+    const v=kind==="s"?.5:.12,d=kind==="s"?.16:.05;g.gain.setValueAtTime(v,t);g.gain.exponentialRampToValueAtTime(.001,t+d);src.connect(f).connect(g).connect(master);src.start(t);src.stop(t+d+.02)}
+  function loop(t0){
+    for(let b=0;b<8;b++){const bt=t0+b*BAR;
+      MEL[b].forEach(([st,m,l])=>{voice("square",hz(m),bt+st*B,l*B*.95,.11,3200);voice("sawtooth",hz(m-12),bt+st*B,l*B*.95,.05,1800)});
+      [0,1,2,3].forEach(q=>{const m=ROOT[b]+[0,7,12,7][q];voice("triangle",hz(m),bt+q*B,B*.9,.32)});
+      [.5,1.5,2.5,3.5].forEach(st=>CH[b].forEach(m=>voice("sawtooth",hz(m),bt+st*B,B*.35,.045,2400)));
+      for(let e=0;e<8;e++){drum(bt+e*B/2,"h")}
+      drum(bt,"k");drum(bt+2*B,"k");drum(bt+B,"s");drum(bt+3*B,"s");
+    }}
+  function schedule(){if(!on)return;while(next<ctx.currentTime+1.2){loop(next);next+=LOOP}timer=setTimeout(schedule,400)}
+  return{get on(){return on},
+    start(){if(on)return;try{ctx=ctx||ac||new (window.AudioContext||window.webkitAudioContext)();ac=ac||ctx;ctx.resume?.();
+      if(!noise){noise=ctx.createBuffer(1,ctx.sampleRate*.3,ctx.sampleRate);const d=noise.getChannelData(0);for(let i=0;i<d.length;i++)d[i]=Math.random()*2-1}
+      master=ctx.createGain();master.gain.setValueAtTime(0,ctx.currentTime);master.gain.linearRampToValueAtTime(.22,ctx.currentTime+.4);master.connect(ctx.destination);
+      on=true;next=ctx.currentTime+.08;schedule();themeUI()}catch(e){}},
+    stop(){if(!on)return;on=false;clearTimeout(timer);const m=master,t=ctx.currentTime;try{m.gain.cancelScheduledValues(t);m.gain.setValueAtTime(m.gain.value,t);m.gain.linearRampToValueAtTime(0,t+.8);setTimeout(()=>m.disconnect(),1000)}catch(e){}themeUI()}};
+})();
+function themeUI(){const b=$("#themeBtn");b.textContent=THEME.on?"Stop theme":"Play theme";b.setAttribute("aria-pressed",THEME.on)}
 const ding=()=>{if(S.sound){tone(880,.18,"sine",0,.3);tone(1320,.45,"sine",.12,.3)}};
 const buzz=()=>{if(S.sound){tone(98,.75,"sawtooth",0,.22);tone(104,.75,"square",0,.12)}};
 
@@ -405,11 +441,11 @@ function renderEditor(){
 }
 const touch=()=>{S.sample=false;save();render();syncGame()};
 function setRound(k){S.round=Math.max(0,Math.min(S.rounds.length-1,k));save();render();if(!$("#setup").hidden)renderEditor()}
-function reveal(i){const r=R(),k=r.rv.indexOf(i);if(k>=0)r.rv.splice(k,1);else{r.rv.push(i);ding();lights("chase")}save();render()}
+function reveal(i){const r=R(),k=r.rv.indexOf(i);if(k>=0)r.rv.splice(k,1);else{THEME.stop();r.rv.push(i);ding();lights("chase")}save();render()}
 function revealAll(){
   const r=R(),rd=S.round,o=order(r),hid=o.filter(i=>!r.rv.includes(i));
   if(!hid.length){r.rv=[];save();render();return}
-  ding();lights("chase");hid.forEach((i,k)=>setTimeout(()=>{if(S.round!==rd||r.rv.includes(i))return;r.rv.push(i);save();render()},k*170));
+  THEME.stop();ding();lights("chase");hid.forEach((i,k)=>setTimeout(()=>{if(S.round!==rd||r.rv.includes(i))return;r.rv.push(i);save();render()},k*170));
 }
 const XSVG='<svg viewBox="0 0 100 100"><rect x="4" y="4" width="92" height="92" rx="14" fill="#1c0716" stroke="#fff" stroke-width="5"/><path d="M28 28L72 72M72 28L28 72" stroke="#ff2e3a" stroke-width="16" stroke-linecap="round"/></svg>';
 function strike(){const r=R();r.x=Math.min(3,r.x+1);buzz();const xo=$("#xo");xo.innerHTML=XSVG.repeat(r.x);xo.classList.add("show");clearTimeout(xt);xt=setTimeout(()=>xo.classList.remove("show"),1100);save();render()}
@@ -446,7 +482,8 @@ $("#clrx").onclick=()=>{R().x=0;save();render()};
 $("#all").onclick=revealAll;
 $("#prev").onclick=()=>setRound(S.round-1);
 $("#next").onclick=()=>setRound(S.round+1);
-$("#snd").onclick=()=>{S.sound=!S.sound;save();render()};
+$("#snd").onclick=()=>{S.sound=!S.sound;if(!S.sound)THEME.stop();save();render()};
+$("#themeBtn").onclick=()=>{THEME.on?THEME.stop():(S.sound&&THEME.start())};
 $("#setBtn").onclick=()=>toggleSetup();
 $("#noteBtn").onclick=()=>toggleSetup(true);
 $("#pods").addEventListener("input",e=>{const t=e.target.dataset.t;if(t!==undefined){setTeamName(+t,e.target.value);const ti=$("#tn"+t);if(ti)ti.value=S.teams[+t].n}});
@@ -506,7 +543,7 @@ $("#live").addEventListener("click",async e=>{
   }catch(err){if(m)m.textContent="That change didn't save. Check your connection and try again."}
 });
 $("#codeBtn").onclick=()=>{renderJo();$("#jo").hidden=false};
-$("#joClose").onclick=()=>{$("#jo").hidden=true};
+$("#joClose").onclick=()=>{$("#jo").hidden=true;if(S.sound&&!R().rv.length)THEME.start()};
 
 /* ---------- live answers: player ---------- */
 let G=null,gcode=null,gpoll=null,gKey="",draft={name:"",team:null,a:{}};
