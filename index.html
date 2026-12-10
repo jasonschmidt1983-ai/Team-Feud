@@ -167,6 +167,19 @@ body.player .top .tabs,body.player .top .tools,body.player .stage,body.player .k
 #jc{font:28px Bungee,sans-serif;letter-spacing:.1em;text-transform:uppercase;max-width:240px}
 .perr{color:#a3121c;font-weight:700;min-height:1.5em;margin:8px 0 0}
 @media(max-width:600px){.three{grid-template-columns:minmax(0,1fr)}.logo{font-size:20px}}
+#help{border:3px solid #ffb400;border-radius:22px;padding:0;max-width:620px;width:calc(100% - 32px);background:linear-gradient(#2c0a22,#1c0716);color:#fff;box-shadow:0 0 40px rgba(255,180,0,.35)}
+#help::backdrop{background:rgba(10,0,10,.7)}
+#help form{padding:clamp(20px,4vw,32px);max-height:calc(100svh - 48px);overflow-y:auto}
+#help h2{font:28px/1.05 Bungee,sans-serif;color:var(--gold);margin:0 0 8px}
+.hlead{font-size:17px;margin:0 0 16px}
+.steps{list-style:none;counter-reset:s;padding:0;margin:0;display:grid;gap:12px}
+.steps li{counter-increment:s;display:grid;grid-template-columns:40px minmax(0,1fr);column-gap:12px;align-items:start}
+.steps li::before{content:counter(s);grid-row:span 2;width:40px;height:40px;border-radius:50%;display:grid;place-items:center;font:18px Bungee,sans-serif;color:var(--box);background:var(--gold);box-shadow:0 0 12px rgba(255,201,58,.45)}
+.steps b{font-size:17px}
+.steps span{color:var(--soft);font-size:15px}
+.steps em,.htip em{font-style:normal;font-weight:800;color:#fff}
+.htip{margin:18px 0 0;padding:10px 14px;border-radius:12px;background:#3a0d2c;border-left:4px solid var(--gold);font-size:15px}
+#help .bar{margin-top:18px}
 @media(max-width:900px){.cols{grid-template-columns:minmax(0,1fr)}}
 @media(max-width:600px){.pods{order:2;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}.prow{flex-wrap:wrap}.sc{flex:1;font-size:32px}.pact{margin-left:0;width:100%;grid-template-columns:1fr 1fr}.tn{font-size:14px}.tile.blank{display:none}h1{font-size:20px}.tabs{margin-left:0}.board{grid-template-columns:minmax(0,1fr);grid-auto-flow:row;grid-template-rows:none;padding:8px}.tile{height:60px}.qbar{padding:12px 14px}.row{grid-template-columns:minmax(0,1fr) 76px 44px}.row .ew{grid-column:1/-1;grid-row:2}}
 @media(prefers-reduced-motion:reduce){.in{transition:none}.bulbs .b{animation:none!important}#xo svg{animation:none}}
@@ -177,6 +190,7 @@ body.player .top .tabs,body.player .top .tools,body.player .stage,body.player .k
   <h1 class="logo"><span>Team</span> <span>Feud</span></h1>
   <nav class="tabs" id="tabs" aria-label="Rounds"></nav>
   <div class="tools">
+    <button class="chip" id="helpBtn" aria-haspopup="dialog">How it works</button>
     <button class="chip" id="codeBtn" hidden>Join code</button>
     <button class="chip" id="snd" aria-pressed="true">Sound on</button>
     <button class="chip" id="setBtn" aria-expanded="false" aria-controls="setup">Host setup</button>
@@ -244,6 +258,21 @@ body.player .top .tabs,body.player .top .tools,body.player .stage,body.player .k
  </div>
 </section>
 <div id="xo" aria-hidden="true"></div>
+<dialog id="help" aria-labelledby="helpT">
+ <form method="dialog">
+  <h2 id="helpT">How Team Feud works</h2>
+  <p class="hlead">Your team answers a few "Top 3" questions on their phones. Then two or more teams try to guess what everyone said, game-show style.</p>
+  <ol class="steps">
+   <li><b>Set it up</b><span>Open <em>Host setup</em>. Change the questions and team names (two to six teams).</span></li>
+   <li><b>Invite everyone</b><span>Press <em>Start collecting answers</em>, then <em>Join code</em> to put the code and QR code on screen. People scan it or open the link. No sign-in.</span></li>
+   <li><b>Everyone answers</b><span>Each person types their name, picks a team and gives their top 3 for each question. Nobody sees anyone else's answers.</span></li>
+   <li><b>Build the board</b><span>Press <em>Close answers</em>, then <em>Build the board from answers</em>. The more people who gave an answer, the more points it's worth.</span></li>
+   <li><b>Play</b><span>Share your screen. Teams guess what the group said. Click a tile (or press 1 to 8) to reveal it, <em>Strike</em> for a wrong guess, and <em>Award</em> the round's points to the team that won it.</span></li>
+  </ol>
+  <p class="htip">Each revealed answer shows who said it, so ask them about it. Close Host setup before you share your screen, because it shows every answer.</p>
+  <div class="bar"><button class="btn gold" value="setup" id="helpSetup">Open Host setup</button><button class="btn ghost" value="close">Got it</button></div>
+ </form>
+</dialog>
 <div id="jo" hidden role="dialog" aria-label="Join code"><div>
   <p>Scan to join, or open the game link and enter the code</p>
   <div class="jrow"><div class="qr" id="joQr" aria-label="QR code to join the game"></div><div class="big" id="joCode"></div></div>
@@ -524,7 +553,10 @@ $("#af").addEventListener("submit",async e=>{e.preventDefault();
   b.disabled=false});
 $("#pedit").onclick=()=>{$("#pdone").hidden=true;$("#af").hidden=false;renderForm()};
 window.addEventListener("hashchange",()=>{if(wantsJoin())showPlayer();else{hidePlayer();startPoll()}});
-function connect(){if(wantsJoin())showPlayer();else{startPoll();renderLive()}}
+const help=$("#help");
+$("#helpBtn").onclick=()=>{try{help.showModal()}catch(e){help.setAttribute("open","")}};
+help.addEventListener("close",()=>{try{localStorage.setItem("tf-help-seen","1")}catch(e){}if(help.returnValue==="setup")toggleSetup(true)});
+function connect(){if(wantsJoin())showPlayer();else{startPoll();renderLive();let seen=null;try{seen=localStorage.getItem("tf-help-seen")}catch(e){}if(!seen){try{help.showModal()}catch(e){}}}}
 $("#eq").addEventListener("input",e=>{R().q=e.target.value;touch()});
 $("#em").addEventListener("change",e=>{R().m=+e.target.value;touch()});
 $("#rows").addEventListener("input",e=>{const row=e.target.closest(".row");if(!row)return;const a=R().a[+row.dataset.i];
@@ -540,7 +572,7 @@ $("#blank").onclick=e=>arm(e.currentTarget,()=>{S.rounds.forEach(r=>{r.a=[];r.rv
 $("#samp").onclick=e=>arm(e.currentTarget,()=>{const t=S.teams.map(x=>x.n);S=sampleState();S.teams=t.map(n=>({n,adj:0}));bkey="";podKey="";save();render();renderEditor();$("#dmsg").textContent="Sample answers loaded."});
 
 document.addEventListener("keydown",e=>{
-  if(document.body.classList.contains("player")||!$("#jo").hidden||e.target.closest("input,textarea,select")||e.ctrlKey||e.metaKey||e.altKey)return;
+  if(document.body.classList.contains("player")||$("#help").open||!$("#jo").hidden||e.target.closest("input,textarea,select")||e.ctrlKey||e.metaKey||e.altKey)return;
   const k=e.key.toLowerCase();
   if(/^[1-8]$/.test(k)){const o=order(R()),i=o[+k-1];if(i!==undefined){e.preventDefault();reveal(i)}}
   else if(k==="x"){e.preventDefault();strike()}
