@@ -124,6 +124,7 @@ textarea{min-height:170px;resize:vertical}
 #setup .btn.ghost{background:#fff;color:var(--box)}
 .hint{font-size:14px;color:#5a3348;margin:4px 0}
 .msg{font-weight:700;color:#0b7a3b;min-height:1.5em;font-size:14px;margin:6px 0 0}
+.manual{margin-top:0;border-top:0;padding-top:0}
 details{margin-top:24px;border-top:2px solid #f0d7e2;padding-top:12px}
 summary{font-weight:800;cursor:pointer;min-height:32px}
 .mem{font-size:13px;color:var(--soft);margin:8px 0 0;line-height:1.35}
@@ -227,6 +228,7 @@ body.player .top .tabs,body.player .top .tools,body.player .stage,body.player .k
   <div class="cols">
    <div>
     <h3 id="ert" style="margin:0">Round 1</h3>
+    <p class="hint">After you build the board, the counted answers for this question show here. Check them, fix spellings, or merge doubles.</p>
     <label for="eq">Question</label><input class="f2" id="eq">
     <label for="em">Points multiplier</label>
     <select id="em" style="max-width:200px"><option value="1">Single</option><option value="2">Double</option><option value="3">Triple</option></select>
@@ -236,11 +238,14 @@ body.player .top .tabs,body.player .top .tools,body.player .stage,body.player .k
     <p class="hint">The board shows the top 8 by votes.</p>
    </div>
    <div>
-    <label for="tal">Tally responses for this round</label>
+    <details class="manual"><summary>Optional: type answers in by hand</summary>
+    <p class="hint">Only if some people can't use their phone. Phone answers are counted for you when you press <b>Build the board from answers</b>.</p>
+    <label for="tal">Paste answers for this question</label>
     <p class="hint">One line per person, their name, a colon, then their three answers separated by commas.</p>
     <textarea id="tal" placeholder="Sam: Tim Tam, Monte Carlo, Mint Slice&#10;Priya: Tim Tams, Kingston, Iced VoVo"></textarea>
-    <div class="bar"><button class="btn gold" id="tally">Tally into this round</button></div>
+    <div class="bar"><button class="btn ghost" id="tally">Count these into this question</button></div>
     <p class="msg" id="tmsg" role="status"></p>
+    </details>
    </div>
   </div>
   <details>
@@ -456,7 +461,7 @@ function render(){
 }
 function renderEditor(){
   const r=R();
-  $("#ert").textContent=`Round ${S.round+1} answers`;
+  $("#ert").textContent=`Question ${S.round+1}: check the answers`;
   $("#eq").value=r.q;$("#em").value=r.m;
   $("#rows").innerHTML=r.a.map((a,i)=>`<div class="row" data-i="${i}"><input class="f2 et" id="a${i}t" aria-label="Answer ${i+1}" value="${esc(a.t)}" placeholder="Answer"><input class="f2 ev" id="a${i}v" aria-label="Votes for answer ${i+1}" type="number" min="0" inputmode="numeric" value="${+a.v||0}"><input class="f2 ew" id="a${i}w" aria-label="Who said answer ${i+1}" value="${esc(a.w)}" placeholder="Who said it"><button class="ib del" aria-label="Delete answer ${i+1}">×</button></div>`).join("")||'<p class="hint">No answers yet. Paste responses on the right, or add one.</p>';
 }
