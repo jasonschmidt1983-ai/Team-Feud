@@ -268,7 +268,7 @@ body.player .top .tabs,body.player .top .tools,body.player .stage,body.player .k
    <li><b>Invite everyone</b><span>Press <em>Start collecting answers</em>, then <em>Join code</em> to put the code and QR code on screen. People scan it or open the link. No sign-in.</span></li>
    <li><b>Everyone answers</b><span>Each person types their name, picks a team and gives their top 3 for each question. Nobody sees anyone else's answers.</span></li>
    <li><b>Build the board</b><span>Press <em>Close answers</em>, then <em>Build the board from answers</em>. The more people who gave an answer, the more points it's worth.</span></li>
-   <li><b>Play</b><span>Share your screen. The theme music starts when you leave the join code screen (or press <em>Play theme</em>) and fades out when you reveal the first tile. Teams guess what the group said. Click a tile (or press 1 to 8) to reveal it, <em>Strike</em> for a wrong guess, and <em>Award</em> the round's points to the team that won it.</span></li>
+   <li><b>Play</b><span>Share your screen. The theme music plays once when you leave the join code screen (or press <em>Play theme</em>), and fades out early if you reveal the first tile before it ends. Teams guess what the group said. Click a tile (or press 1 to 8) to reveal it, <em>Strike</em> for a wrong guess, and <em>Award</em> the round's points to the team that won it.</span></li>
   </ol>
   <p class="htip">Each revealed answer shows who said it, so ask them about it. Close Host setup before you share your screen, because it shows every answer.</p>
   <div class="bar"><button class="btn gold" value="setup" id="helpSetup">Open Host setup</button><button class="btn ghost" value="close">Got it</button></div>
@@ -372,15 +372,15 @@ const SYNTH=(()=>{
       on=true;next=ctx.currentTime+.08;schedule();themeUI()}catch(e){}},
     stop(){if(!on)return;on=false;clearTimeout(timer);const m=master,t=ctx.currentTime;try{m.gain.cancelScheduledValues(t);m.gain.setValueAtTime(m.gain.value,t);m.gain.linearRampToValueAtTime(0,t+.8);setTimeout(()=>m.disconnect(),1000)}catch(e){}themeUI()}};
 })();
-/* theme.mp3 (the host's own clip), looped with a short crossfade; falls back to SYNTH if it can't load */
+/* theme.mp3 (the host's own clip), played once with a soft fade on its cut-off ending; falls back to SYNTH if it can't load */
 const THEME=(()=>{
-  const XF=.45;let raw=null,buf=null,master=null,on=false,timer=null,fallback=false,next=0;
+  const XF=.6;let raw=null,buf=null,master=null,on=false,timer=null,fallback=false,next=0;
   fetch("theme.mp3").then(r=>r.ok?r.arrayBuffer():Promise.reject()).then(b=>{raw=b}).catch(()=>{});
   const ctxGet=()=>{ac=ac||new (window.AudioContext||window.webkitAudioContext)();ac.resume?.();return ac};
   function piece(ctx,t){const s=ctx.createBufferSource(),g=ctx.createGain(),d=buf.duration;s.buffer=buf;
     g.gain.setValueAtTime(0,t);g.gain.linearRampToValueAtTime(1,t+.03);g.gain.setValueAtTime(1,t+d-XF);g.gain.linearRampToValueAtTime(0,t+d);
     s.connect(g).connect(master);s.start(t);s.stop(t+d+.05)}
-  function sched(ctx){if(!on)return;while(next<ctx.currentTime+2){piece(ctx,next);next+=buf.duration-XF}timer=setTimeout(()=>sched(ctx),500)}
+  function sched(ctx){piece(ctx,next);timer=setTimeout(()=>{if(on){on=false;master?.disconnect();themeUI()}},(next-ctx.currentTime+buf.duration)*1000+100)}
   return{get on(){return on||SYNTH.on},
     async start(){if(on||SYNTH.on)return;let ctx;try{ctx=ctxGet()}catch(e){return}
       on=true;themeUI();
