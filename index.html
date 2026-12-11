@@ -65,6 +65,17 @@ h1{margin:0}
 .bank{background:linear-gradient(#24091d,#0b0310);border:3px solid var(--gold);box-shadow:0 0 24px rgba(255,210,63,.35);border-radius:14px;padding:6px 22px;text-align:center;min-width:150px}
 .bank b{display:block;font:40px/1 Bungee,sans-serif;color:var(--gold);font-variant-numeric:tabular-nums}
 .bank span{font-size:13px;color:var(--soft);font-weight:700}
+.clock{position:relative;width:118px;height:118px;flex:none}
+.clock svg{width:100%;height:100%;transform:rotate(-90deg);overflow:visible}
+.cbg{fill:#14040f;stroke:#3b1530;stroke-width:8}
+.crg{fill:none;stroke:var(--gold);stroke-width:8;stroke-linecap:round;stroke-dasharray:100 100;filter:drop-shadow(0 0 6px rgba(255,210,63,.7));transition:stroke .3s}
+.cticks line{stroke:#6d3b5c;stroke-width:2}
+.chand{stroke:rgba(255,255,255,.55);stroke-width:3;stroke-linecap:round;transform-origin:60px 60px}
+.clock b{position:absolute;inset:0;display:grid;place-items:center;font:700 40px Bungee,system-ui,sans-serif;color:#fff;text-shadow:0 2px 0 #000}
+.clock.hurry .crg{stroke:#ff3b47;filter:drop-shadow(0 0 10px rgba(255,59,71,.9))}
+.clock.hurry b{color:#ffd0d4;animation:cpulse .5s ease-in-out infinite alternate}
+.clock.done b{font-size:17px;line-height:1.1;text-align:center;color:#ff3b47;animation:none}
+@keyframes cpulse{to{transform:scale(1.15)}}
 .mult{font:15px Bungee,sans-serif;background:var(--red);color:#fff;border-radius:999px;padding:6px 12px}
 .frame{position:relative;padding:22px;border-radius:26px;background:linear-gradient(#5a1640,#2c0a20);box-shadow:0 0 0 3px #ffb400,0 0 0 6px #3a0d2c,0 14px 34px rgba(0,0,0,.5)}
 .board{position:relative;z-index:1;box-shadow:0 0 0 3px #ffb400,inset 0 4px 18px rgba(0,0,0,.6)}
@@ -184,7 +195,7 @@ body.player .top .tabs,body.player .top .tools,body.player .stage,body.player .k
 #help .bar{margin-top:18px}
 @media(max-width:900px){.cols{grid-template-columns:minmax(0,1fr)}}
 @media(max-width:600px){.pods{order:2;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}.prow{flex-wrap:wrap}.sc{flex:1;font-size:32px}.pact{margin-left:0;width:100%;grid-template-columns:1fr 1fr}.tn{font-size:14px}.tile.blank{display:none}h1{font-size:20px}.tabs{margin-left:0}.board{grid-template-columns:minmax(0,1fr);grid-auto-flow:row;grid-template-rows:none;padding:8px}.tile{height:60px}.qbar{padding:12px 14px}.row{grid-template-columns:minmax(0,1fr) 76px 44px}.row .ew{grid-column:1/-1;grid-row:2}}
-@media(prefers-reduced-motion:reduce){.in{transition:none}.bulbs .b{animation:none!important}#xo svg{animation:none}}
+@media(prefers-reduced-motion:reduce){.in{transition:none}.bulbs .b{animation:none!important}#xo svg{animation:none}.clock.hurry b{animation:none}}
 </style>
 </head>
 <body>
@@ -205,10 +216,12 @@ body.player .top .tabs,body.player .top .tools,body.player .stage,body.player .k
   <section class="pods" id="pods" aria-label="Teams"></section>
   <section class="center">
     <div class="qbar"><div class="rn">Round<b id="rnum">1</b></div><h2 id="qt"></h2></div>
-    <div class="mid"><div class="bank"><b id="bank">0</b><span id="bankL">round points</span></div><span class="mult" id="mult" hidden></span></div>
+    <div class="mid"><div class="bank"><b id="bank">0</b><span id="bankL">round points</span></div><span class="mult" id="mult" hidden></span>
+      <div class="clock" id="clock" hidden role="timer" aria-live="off"><svg viewBox="0 0 120 120" aria-hidden="true"><circle class="cbg" cx="60" cy="60" r="52"/><g class="cticks"></g><circle class="crg" id="crg" cx="60" cy="60" r="52" pathLength="100"/><line class="chand" id="chand" x1="60" y1="60" x2="98" y2="60"/></svg><b id="ctxt">15</b></div></div>
     <div class="frame" id="frame"><svg class="bulbs" id="bulbs" aria-hidden="true"></svg><div class="board" id="board"></div></div>
     <div class="ctrl">
       <div class="xs" id="xs" aria-label="Strikes"><i>X</i><i>X</i><i>X</i></div>
+      <button class="btn gold" id="timer" aria-pressed="false">15s timer</button>
       <button class="btn x" id="strike">Strike</button>
       <button class="btn ghost" id="clrx">Clear strikes</button>
       <button class="btn" id="all">Reveal all</button>
@@ -276,7 +289,7 @@ body.player .top .tabs,body.player .top .tools,body.player .stage,body.player .k
    <li><b>Invite everyone</b><span>Press <em>Start collecting answers</em>, then <em>Join code</em> to put the code and QR code on screen. People scan it or open the link. No sign-in.</span></li>
    <li><b>Everyone answers</b><span>Each person types their name, picks a team and gives their top 3 for each question. Nobody sees anyone else's answers.</span></li>
    <li><b>Build the board</b><span>Press <em>Close answers</em>, then <em>Build the board from answers</em>. The more people who gave an answer, the more points it's worth.</span></li>
-   <li><b>Play</b><span>Share your screen. The theme music plays once when you leave the join code screen (or press <em>Play theme</em>), and fades out early if you reveal the first tile before it ends. Teams guess what the group said. Click a tile (or press 1 to 8) to reveal it, <em>Strike</em> for a wrong guess, and <em>Award</em> the round's points to the team that won it.</span></li>
+   <li><b>Play</b><span>Share your screen. The theme music plays once when you leave the join code screen (or press <em>Play theme</em>), and fades out early if you reveal the first tile before it ends. Teams guess what the group said. Click a tile (or press 1 to 8) to reveal it, <em>15s timer</em> (or T) to give a team 15 seconds to answer, <em>Strike</em> for a wrong guess, and <em>Award</em> the round's points to the team that won it.</span></li>
   </ol>
   <p class="htip">Each revealed answer shows who said it, so ask them about it. Close Host setup before you share your screen, because it shows every answer.</p>
   <div class="bar"><button class="btn gold" value="setup" id="helpSetup">Open Host setup</button><button class="btn ghost" value="close">Got it</button></div>
@@ -472,15 +485,33 @@ function renderEditor(){
   $("#rows").innerHTML=r.a.map((a,i)=>`<div class="row" data-i="${i}"><input class="f2 et" id="a${i}t" aria-label="Answer ${i+1}" value="${esc(a.t)}" placeholder="Answer"><input class="f2 ev" id="a${i}v" aria-label="Votes for answer ${i+1}" type="number" min="0" inputmode="numeric" value="${+a.v||0}"><input class="f2 ew" id="a${i}w" aria-label="Who said answer ${i+1}" value="${esc(a.w)}" placeholder="Who said it"><button class="ib del" aria-label="Delete answer ${i+1}">×</button></div>`).join("")||'<p class="hint">No answers yet. Paste responses on the right, or add one.</p>';
 }
 const touch=()=>{S.sample=false;save();render();syncGame()};
-function setRound(k){S.round=Math.max(0,Math.min(S.rounds.length-1,k));save();render();if(!$("#setup").hidden)renderEditor()}
-function reveal(i){const r=R(),k=r.rv.indexOf(i);if(k>=0)r.rv.splice(k,1);else{THEME.stop();r.rv.push(i);ding();lights("chase")}save();render()}
+function setRound(k){if(typeof CLK!=="undefined"&&CLK.on)clockStop(true);S.round=Math.max(0,Math.min(S.rounds.length-1,k));save();render();if(!$("#setup").hidden)renderEditor()}
+function reveal(i){const r=R(),k=r.rv.indexOf(i);if(k>=0)r.rv.splice(k,1);else{THEME.stop();if(CLK.on)clockStop(true);r.rv.push(i);ding();lights("chase")}save();render()}
 function revealAll(){
   const r=R(),rd=S.round,o=order(r),hid=o.filter(i=>!r.rv.includes(i));
   if(!hid.length){r.rv=[];save();render();return}
   THEME.stop();ding();lights("chase");hid.forEach((i,k)=>setTimeout(()=>{if(S.round!==rd||r.rv.includes(i))return;r.rv.push(i);save();render()},k*170));
 }
 const XSVG='<svg viewBox="0 0 100 100"><rect x="4" y="4" width="92" height="92" rx="14" fill="#1c0716" stroke="#fff" stroke-width="5"/><path d="M28 28L72 72M72 28L28 72" stroke="#ff2e3a" stroke-width="16" stroke-linecap="round"/></svg>';
-function strike(){const r=R();r.x=Math.min(3,r.x+1);buzz();const xo=$("#xo");xo.innerHTML=XSVG.repeat(r.x);xo.classList.add("show");clearTimeout(xt);xt=setTimeout(()=>xo.classList.remove("show"),1100);save();render()}
+/* ---------- 15 second answer clock ---------- */
+const CLK={dur:15000,t0:0,raf:0,tick:0,on:false};
+(()=>{const g=document.querySelector(".cticks");let h="";for(let i=0;i<15;i++){const a=i/15*2*Math.PI;h+=`<line x1="${60+44*Math.cos(a)}" y1="${60+44*Math.sin(a)}" x2="${60+38*Math.cos(a)}" y2="${60+38*Math.sin(a)}"/>`}g.innerHTML=h})();
+const tickGap=left=>left>10000?1000:left>6000?500:left>3000?250:125;
+function clockDraw(){const left=Math.max(0,CLK.dur-(performance.now()-CLK.t0)),f=left/CLK.dur;
+  $("#crg").style.strokeDasharray=`${f*100} 100`;$("#crg").style.strokeDashoffset=`${-(1-f)*100}`;$("#chand").style.transform=`rotate(${(1-f)*360}deg)`;
+  $("#ctxt").textContent=Math.ceil(left/1000);$("#clock").classList.toggle("hurry",left<=5000);
+  if(left<=0){clockEnd(true);return}CLK.raf=requestAnimationFrame(clockDraw)}
+function clockTick(){if(!CLK.on)return;const left=CLK.dur-(performance.now()-CLK.t0);if(left<=0)return;
+  if(S.sound){const hi=Math.floor((performance.now()-CLK.t0)/tickGap(left))%2;tone(hi?1900:1400,.035,"square",0,left<=5000?.11:.07)}
+  CLK.tick=setTimeout(clockTick,tickGap(left))}
+function clockStart(){clockStop(true);THEME.stop();CLK.on=true;CLK.t0=performance.now();const c=$("#clock");c.hidden=false;c.classList.remove("done","hurry");
+  $("#timer").textContent="Stop timer";$("#timer").setAttribute("aria-pressed","true");clockTick();clockDraw()}
+function clockStop(quiet){cancelAnimationFrame(CLK.raf);clearTimeout(CLK.tick);clearTimeout(CLK.hide);CLK.on=false;
+  $("#timer").textContent="15s timer";$("#timer").setAttribute("aria-pressed","false");if(quiet)$("#clock").hidden=true}
+function clockEnd(){clockStop();const c=$("#clock");c.classList.remove("hurry");c.classList.add("done");$("#ctxt").textContent="TIME'S UP";$("#crg").style.strokeDasharray="0 100";buzz();
+  CLK.hide=setTimeout(()=>{c.hidden=true;c.classList.remove("done")},3000)}
+$("#timer").onclick=()=>CLK.on?clockStop(true):clockStart();
+function strike(){if(CLK.on)clockStop(true);const r=R();r.x=Math.min(3,r.x+1);buzz();const xo=$("#xo");xo.innerHTML=XSVG.repeat(r.x);xo.classList.add("show");clearTimeout(xt);xt=setTimeout(()=>xo.classList.remove("show"),1100);save();render()}
 function award(t){const r=R();if(r.aw&&r.aw.t===t)r.aw=null;else{r.aw={t,p:bank(r)};ding();lights("flash")}save();render()}
 const norm=s=>s.toLowerCase().replace(/^the\s+/,"").replace(/[^a-z0-9]/g,"").replace(/s$/,"");
 function merge(list){const m=new Map();for(const a of list){const t=String(a.t).trim();if(!t)continue;const k=norm(t)||t;const e=m.get(k);if(e){e.v+=+a.v||0;const w=new Set([...e.w.split(", "),...String(a.w).split(", ")].map(s=>s.trim()).filter(Boolean));e.w=[...w].join(", ")}else m.set(k,{t,v:+a.v||0,w:String(a.w||"")})}return [...m.values()].sort((p,q)=>q.v-p.v)}
@@ -646,6 +677,7 @@ document.addEventListener("keydown",e=>{
   const k=e.key.toLowerCase();
   if(/^[1-8]$/.test(k)){const o=order(R()),i=o[+k-1];if(i!==undefined){e.preventDefault();reveal(i)}}
   else if(k==="x"){e.preventDefault();strike()}
+  else if(k==="t"){e.preventDefault();$("#timer").click()}
   else if(k==="a"){e.preventDefault();revealAll()}
   else if(k==="arrowright")setRound(S.round+1);
   else if(k==="arrowleft")setRound(S.round-1);
