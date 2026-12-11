@@ -112,6 +112,7 @@ kbd{font:700 13px Archivo,sans-serif;background:var(--box);border:1px solid var(
 .sw{max-width:1100px;margin:0 auto}
 #setup h2{font:28px/1.05 Bungee,sans-serif;margin:0 0 6px}
 .warn{background:#ffe9f1;border-left:4px solid #c8155b;padding:8px 12px;margin:0 0 18px;font-weight:700}
+.blindsw{background:#fff8dc;border:2px solid #f0c000;border-radius:12px;padding:12px 14px;margin:0 0 18px}.chk{display:flex;gap:12px;align-items:flex-start;cursor:pointer}.chk input{width:24px;height:24px;margin:2px 0 0;flex:none;accent-color:#c8155b}.blindbox{background:#2a0b20;color:#fff;border-radius:12px;padding:18px;margin-top:10px}.blindbox p{margin:0}
 .cols{display:grid;grid-template-columns:minmax(0,3fr) minmax(0,2fr);gap:28px}
 label{font-weight:800;font-size:14px;display:block;margin:12px 0 4px}
 input.f2,select,textarea{font:16px Archivo,sans-serif;border:2px solid #d8b6c6;border-radius:8px;padding:8px 10px;width:100%;background:#fff;color:var(--box)}
@@ -221,21 +222,23 @@ body.player .top .tabs,body.player .top .tools,body.player .stage,body.player .k
 <section id="setup" hidden>
  <div class="sw">
   <h2>Host setup</h2>
-  <p class="warn">The answers are visible in this panel. Close it before you share your screen.</p>
+  <p class="warn" id="warn">The answers are visible in this panel. Close it before you share your screen.</p>
+  <div class="blindsw"><label class="chk"><input type="checkbox" id="blind"> <span><b>I'm playing too: hide the answers from me</b><br><span class="hint">You still build the board, but you only see each answer when its tile is flipped.</span></span></label></div>
   <div class="tset"><h3 style="margin:0 0 4px">Teams</h3><p class="hint">Two to six teams. Names change everywhere, including on players' screens.</p><div id="tlist"></div><div class="bar"><button class="btn ghost" id="addT">Add a team</button></div></div>
   <div class="live" id="live"></div>
   <div class="bar" style="margin:0 0 18px"><button class="btn ghost" id="addR">Add a question</button><button class="btn ghost" id="delR">Delete this question</button></div>
   <div class="cols">
    <div>
     <h3 id="ert" style="margin:0">Round 1</h3>
-    <p class="hint">After you build the board, the counted answers for this question show here. Check them, fix spellings, or merge doubles.</p>
+    <p class="hint" id="ehint">After you build the board, the counted answers for this question show here. Check them, fix spellings, or merge doubles.</p>
     <label for="eq">Question</label><input class="f2" id="eq">
     <label for="em">Points multiplier</label>
     <select id="em" style="max-width:200px"><option value="1">Single</option><option value="2">Double</option><option value="3">Triple</option></select>
-    <div class="row rh" aria-hidden="true"><span>Answer</span><span>Votes</span><span class="ewh">Who said it</span><span></span></div>
+    <div id="ansBox"><div class="row rh" aria-hidden="true"><span>Answer</span><span>Votes</span><span class="ewh">Who said it</span><span></span></div>
     <div id="rows"></div>
     <div class="bar"><button class="btn ghost" id="add">Add answer</button><button class="btn ghost" id="merge">Merge duplicates and sort</button></div>
-    <p class="hint">The board shows the top 8 by votes.</p>
+    <p class="hint">The board shows the top 8 by votes.</p></div>
+    <div id="blindBox" class="blindbox" hidden><p><b>Answers hidden.</b> <span id="blindN"></span> You'll see them when the tiles are flipped.</p></div>
    </div>
    <div>
     <details class="manual"><summary>Optional: type answers in by hand</summary>
@@ -269,7 +272,7 @@ body.player .top .tabs,body.player .top .tools,body.player .stage,body.player .k
   <h2 id="helpT">How Team Feud works</h2>
   <p class="hlead">Your team answers a few "Top 3" questions on their phones. Then two or more teams try to guess what everyone said, game-show style.</p>
   <ol class="steps">
-   <li><b>Set it up</b><span>Open <em>Host setup</em>. Change the questions and team names (two to six teams).</span></li>
+   <li><b>Set it up</b><span>Open <em>Host setup</em>. Change the questions and team names (two to six teams). Playing too? Tick <em>I'm playing too</em> so you can't see the answers.</span></li>
    <li><b>Invite everyone</b><span>Press <em>Start collecting answers</em>, then <em>Join code</em> to put the code and QR code on screen. People scan it or open the link. No sign-in.</span></li>
    <li><b>Everyone answers</b><span>Each person types their name, picks a team and gives their top 3 for each question. Nobody sees anyone else's answers.</span></li>
    <li><b>Build the board</b><span>Press <em>Close answers</em>, then <em>Build the board from answers</em>. The more people who gave an answer, the more points it's worth.</span></li>
@@ -461,8 +464,11 @@ function render(){
 }
 function renderEditor(){
   const r=R();
-  $("#ert").textContent=`Question ${S.round+1}: check the answers`;
+  $("#ert").textContent=S.blind===true?`Question ${S.round+1}`:`Question ${S.round+1}: check the answers`;
   $("#eq").value=r.q;$("#em").value=r.m;
+  const bl=S.blind===true;$("#ansBox").hidden=bl;$("#blindBox").hidden=!bl;$("#ehint").hidden=bl;$("#blind").checked=bl;
+  $("#warn").textContent=bl?"Answers are hidden. It's safe to keep this panel open, but players' names are listed.":"The answers are visible in this panel. Close it before you share your screen.";
+  if(bl)$("#blindN").textContent=r.a.length?`This question has ${r.a.length} different answer${r.a.length===1?"":"s"}.`:"No answers counted for this question yet.";
   $("#rows").innerHTML=r.a.map((a,i)=>`<div class="row" data-i="${i}"><input class="f2 et" id="a${i}t" aria-label="Answer ${i+1}" value="${esc(a.t)}" placeholder="Answer"><input class="f2 ev" id="a${i}v" aria-label="Votes for answer ${i+1}" type="number" min="0" inputmode="numeric" value="${+a.v||0}"><input class="f2 ew" id="a${i}w" aria-label="Who said answer ${i+1}" value="${esc(a.w)}" placeholder="Who said it"><button class="ib del" aria-label="Delete answer ${i+1}">×</button></div>`).join("")||'<p class="hint">No answers yet. Paste responses on the right, or add one.</p>';
 }
 const touch=()=>{S.sample=false;save();render();syncGame()};
@@ -628,7 +634,8 @@ $("#rows").addEventListener("click",e=>{const d=e.target.closest(".del");if(!d)r
 $("#add").onclick=()=>{R().a.push({t:"",v:1,w:""});touch();renderEditor();const n=R().a.length-1;$("#a"+n+"t")?.focus()};
 $("#merge").onclick=()=>{const r=R();r.a=merge(r.a);r.rv=[];touch();renderEditor()};
 $("#tally").onclick=tally;
-$("#copy").onclick=async()=>{const j=JSON.stringify(S);$("#dat").value=j;try{await navigator.clipboard.writeText(j);$("#dmsg").textContent="Copied. Paste it into this panel on the other computer."}catch(e){$("#dmsg").textContent="Your browser blocked copying. The data is in the box above; select it and copy."}};
+$("#blind").onchange=e=>{S.blind=e.target.checked;save();renderEditor()};
+$("#copy").onclick=async()=>{const j=JSON.stringify(S);if(S.blind!==true)$("#dat").value=j;try{await navigator.clipboard.writeText(j);$("#dmsg").textContent="Copied. Paste it into this panel on the other computer."}catch(e){$("#dmsg").textContent="Your browser blocked copying. The data is in the box above; select it and copy."}};
 $("#load").onclick=()=>{try{const d=JSON.parse($("#dat").value);if(!valid(d))throw 0;S=d;S.round=Math.min(S.round||0,S.rounds.length-1);bkey="";podKey="";save();render();renderEditor();renderTeams();$("#dmsg").textContent="Game data loaded."}catch(e){$("#dmsg").textContent="That doesn't look like game data. Copy it again from the other computer and paste the whole thing."}};
 $("#rsc").onclick=e=>arm(e.currentTarget,()=>{S.rounds.forEach(r=>{r.rv=[];r.x=0;r.aw=null});S.teams.forEach(t=>t.adj=0);S.round=0;save();render();renderEditor();$("#dmsg").textContent="Scores and board reset. Answers kept."});
 $("#blank").onclick=e=>arm(e.currentTarget,()=>{S.rounds.forEach(r=>{r.a=[];r.rv=[];r.x=0;r.aw=null});S.sample=false;save();render();renderEditor();$("#dmsg").textContent="All answers cleared. Questions kept."});
