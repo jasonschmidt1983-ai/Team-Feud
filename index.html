@@ -339,7 +339,7 @@ const score=t=>S.teams[t].adj+S.rounds.reduce((s,r)=>s+(r.aw&&r.aw.t===t?r.aw.p:
 
 function tone(f,d,type,at,vol){try{ac=ac||new (window.AudioContext||window.webkitAudioContext)();const t=ac.currentTime+at,o=ac.createOscillator(),g=ac.createGain();o.type=type;o.frequency.value=f;g.gain.setValueAtTime(vol,t);g.gain.exponentialRampToValueAtTime(.001,t+d);o.connect(g).connect(ac.destination);o.start(t);o.stop(t+d)}catch(e){}}
 /* ---------- theme music: original 8-bar loop, synthesised ---------- */
-const THEME=(()=>{
+const SYNTH=(()=>{
   const BPM=132,B=60/BPM,BAR=4*B,LOOP=8*BAR;
   const hz=m=>440*2**((m-69)/12);
   const MEL=[[[0,67,.5],[.5,72,.5],[1,76,.5],[1.5,79,1],[3,76,.5],[3.5,79,.5]],[[0,81,1],[1,79,.5],[1.5,76,.5],[2,72,1],[3,76,1]],
@@ -371,6 +371,27 @@ const THEME=(()=>{
       master=ctx.createGain();master.gain.setValueAtTime(0,ctx.currentTime);master.gain.linearRampToValueAtTime(.22,ctx.currentTime+.4);master.connect(ctx.destination);
       on=true;next=ctx.currentTime+.08;schedule();themeUI()}catch(e){}},
     stop(){if(!on)return;on=false;clearTimeout(timer);const m=master,t=ctx.currentTime;try{m.gain.cancelScheduledValues(t);m.gain.setValueAtTime(m.gain.value,t);m.gain.linearRampToValueAtTime(0,t+.8);setTimeout(()=>m.disconnect(),1000)}catch(e){}themeUI()}};
+})();
+/* theme.mp3 (the host's own clip), looped with a short crossfade; falls back to SYNTH if it can't load */
+const THEME=(()=>{
+  const XF=.45;let raw=null,buf=null,master=null,on=false,timer=null,fallback=false,next=0;
+  fetch("theme.mp3").then(r=>r.ok?r.arrayBuffer():Promise.reject()).then(b=>{raw=b}).catch(()=>{});
+  const ctxGet=()=>{ac=ac||new (window.AudioContext||window.webkitAudioContext)();ac.resume?.();return ac};
+  function piece(ctx,t){const s=ctx.createBufferSource(),g=ctx.createGain(),d=buf.duration;s.buffer=buf;
+    g.gain.setValueAtTime(0,t);g.gain.linearRampToValueAtTime(1,t+.03);g.gain.setValueAtTime(1,t+d-XF);g.gain.linearRampToValueAtTime(0,t+d);
+    s.connect(g).connect(master);s.start(t);s.stop(t+d+.05)}
+  function sched(ctx){if(!on)return;while(next<ctx.currentTime+2){piece(ctx,next);next+=buf.duration-XF}timer=setTimeout(()=>sched(ctx),500)}
+  return{get on(){return on||SYNTH.on},
+    async start(){if(on||SYNTH.on)return;let ctx;try{ctx=ctxGet()}catch(e){return}
+      on=true;themeUI();
+      try{if(!buf){if(!raw)raw=await (await fetch("theme.mp3")).arrayBuffer();buf=await ctx.decodeAudioData(raw.slice(0))}}
+      catch(e){on=false;fallback=true;SYNTH.start();return}
+      if(!on)return;
+      master=ctx.createGain();master.gain.setValueAtTime(0,ctx.currentTime);master.gain.linearRampToValueAtTime(.8,ctx.currentTime+.3);master.connect(ctx.destination);
+      next=ctx.currentTime+.05;sched(ctx)},
+    stop(){if(SYNTH.on)SYNTH.stop();if(!on)return;on=false;clearTimeout(timer);const m=master;
+      if(m){const t=ac.currentTime;try{m.gain.cancelScheduledValues(t);m.gain.setValueAtTime(m.gain.value,t);m.gain.linearRampToValueAtTime(0,t+1);setTimeout(()=>m.disconnect(),1200)}catch(e){}}
+      themeUI()}};
 })();
 function themeUI(){const b=$("#themeBtn");b.textContent=THEME.on?"Stop theme":"Play theme";b.setAttribute("aria-pressed",THEME.on)}
 const ding=()=>{if(S.sound){tone(880,.18,"sine",0,.3);tone(1320,.45,"sine",.12,.3)}};
