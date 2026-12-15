@@ -458,7 +458,17 @@ body.sv::before,body.sv::after{z-index:11}
  .sv #jo .big{font-size:56px}
 }
 .awake{font-size:15px;color:var(--soft);margin:10px 0 0;line-height:1.4}
-@media(prefers-reduced-motion:reduce){.in{transition:none}.bulbs .b{animation:none!important}.lt,.logo.shine .lt::after,.sc.land .sn,.sc.land::before{animation:none!important}.ldr{transition:none!important}#xo svg{animation:none}.foc h2,.fpl,.fcd.pulse{animation:none!important}.fpl,.trn{transition:none!important}.joC,#joCount .jn.pop,.joC p .nw{animation:none!important}.sv .pcol,.sv .board.deal .tile .in,.tile.on .pv,.sv .pod.lead .sc::after,.sv .pod.win,.sv .pod.win .sc::after{animation:none!important}.clock.hurry b{animation:none}}
+.pnow{margin:0 0 20px;border-radius:18px;padding:6px;background:linear-gradient(150deg,#fff1bd,#d9a521 18%,#7d5004 46%,#f2cb55 72%,#94650a);box-shadow:0 12px 26px rgba(0,0,0,.45)}
+.pnow[hidden]{display:none}
+.pnow>div{background:linear-gradient(#1d2a80,#0c1244);border-radius:13px;padding:16px 16px 18px;text-align:center;color:#fff}
+.pnR{margin:0 0 8px;font:13px/1 Bungee,sans-serif;letter-spacing:.06em;color:var(--gold)}
+#pnQ{margin:0;font:800 clamp(20px,5.6vw,26px)/1.2 Archivo,sans-serif;text-wrap:balance}
+.pnT{display:inline-block;margin:12px 0 0;font:16px/1 Anton,Impact,sans-serif;text-transform:uppercase;letter-spacing:.05em;background:var(--tc);color:#1c0716;padding:7px 12px 6px;border-radius:999px}
+.pnT:empty{display:none}
+.pnow.in{animation:drop .3s cubic-bezier(.16,1,.3,1)}
+#play.closed .pw>h2,#play.closed #af>label,#play.closed #pn,#play.closed #af fieldset,#play.closed #pq,#play.closed #af .bar,#play.closed #perr,#play.closed #pedit{display:none}
+#play.closed #pstate{font-size:18px;font-weight:700;color:inherit}
+@media(prefers-reduced-motion:reduce){.in{transition:none}.bulbs .b{animation:none!important}.lt,.logo.shine .lt::after,.sc.land .sn,.sc.land::before{animation:none!important}.ldr{transition:none!important}#xo svg{animation:none}.foc h2,.fpl,.fcd.pulse{animation:none!important}.fpl,.trn{transition:none!important}.joC,#joCount .jn.pop,.joC p .nw,.pnow.in{animation:none!important}.sv .pcol,.sv .board.deal .tile .in,.tile.on .pv,.sv .pod.lead .sc::after,.sv .pod.win,.sv .pod.win .sc::after{animation:none!important}.clock.hurry b{animation:none}}
 </style>
 </head>
 <body>
@@ -576,6 +586,7 @@ body.sv::before,body.sv::after{z-index:11}
 
 <section id="play" hidden>
  <div class="pw">
+  <div class="pnow" id="pnow" hidden aria-live="polite"><div><p class="pnR" id="pnR"></p><h3 id="pnQ"></h3><p class="pnT" id="pnT"></p></div></div>
   <h2>Join the game</h2>
   <form id="jf">
    <label for="jc">Game code</label>
@@ -756,7 +767,7 @@ function render(){
   $("#next").textContent=S.round===S.rounds.length-1?"Final round":"Next round";
   $("#next").disabled=S.round===S.rounds.length-1;
   $("#snd").textContent=S.sound?"Sound on":"Sound off";$("#snd").setAttribute("aria-pressed",S.sound);
-  $("#note").hidden=!S.sample;renderFO();if(SV){const lob=!!S.live&&S.open!==false;$("#jo").hidden=!lob;if(lob){if(!pollT)startPoll();renderJo()}}
+  $("#note").hidden=!S.sample;renderFO();pubRound();if(SV){const lob=!!S.live&&S.open!==false;$("#jo").hidden=!lob;if(lob){if(!pollT)startPoll();renderJo()}}
   
   renderBoard();
 }
@@ -931,7 +942,7 @@ async function join(c){
 }
 function renderForm(){
   if(!G)return;const open=G.open!==false,Q=G.questions||[],T=G.teams||[];
-  $("#pstate").textContent=open?`Game ${gcode}. Answer as many as you like; nobody else sees your answers until the game.`:`Game ${gcode}. Answers are closed, so watch the host's screen!`;
+  $("#play").classList.toggle("closed",!open);const nm=draft.name.trim(),tn=T[draft.team];$("#pstate").textContent=open?`Game ${gcode}. Answer as many as you like; nobody else sees your answers until the game.`:nm&&tn?`You're in as ${nm} for ${tn}. Watch the big screen, and keep this page open for the buzzer.`:`Game ${gcode}. Answers are closed, so watch the big screen!`;
   const pn=$("#pn");if(document.activeElement!==pn)pn.value=draft.name;
   $("#pteam").innerHTML=T.map((t,i)=>`<label><input type="radio" name="team" value="${i}"${draft.team===i?" checked":""}> ${esc(t)}</label>`).join("");
   const f=document.activeElement?.id;
@@ -1022,12 +1033,24 @@ function renderFO(){const el=$("#fov"),f=S.fo;
     foRaf=requestAnimationFrame(tick)};
   tick()}
 
+
+/* ---------- phones follow the round ---------- */
+let curKey="",curT=null;
+function pubRound(){if(SV||!S.live)return;const r=R(),k=S.live+"|"+r.id+"|"+(r.turn??"");if(k===curKey)return;curKey=k;clearTimeout(curT);
+  curT=setTimeout(()=>rpc("tf_set_round",{p_code:S.live,p_secret:S.secret,p_round:r.id,p_turn:r.turn??null}).catch(()=>{curKey=""}),300)}
+function updNow(x){const el=$("#pnow");if(!el||!x)return;const Q=G?.questions||[],i=Q.findIndex(q=>q.id===x.round);
+  const show=i>=0&&(G?.open===false||!$("#pdone").hidden);el.hidden=!show;if(!show)return;
+  const k=x.round+"|"+x.turn;if(el.dataset.k===k)return;el.dataset.k=k;const T=G.teams||[];
+  $("#pnR").textContent=`Round ${i+1} of ${Q.length}`;$("#pnQ").textContent=Q[i].q;
+  const pt=$("#pnT");pt.textContent=x.turn!=null&&T[x.turn]?`${T[x.turn]} is playing${x.turn===draft.team?" (your team!)":""}`:"";pt.style.setProperty("--tc",TC[(x.turn??0)%TC.length]);
+  el.classList.remove("in");void el.offsetWidth;el.classList.add("in");try{if(x.turn===draft.team)navigator.vibrate?.(40)}catch(e){}}
+
 /* ---------- buzzer face-off: player phone ---------- */
 let FP={rid:0,go:0,lock:0,sent:false,order:[],mine:null},fpT=null,fpRaf=0;
 function startFoPoll(){clearTimeout(fpT);const step=async()=>{let fast=false;
     if(gcode&&TOKEN){try{const x=await rpc("tf_faceoff_state",{p_code:gcode,p_token:TOKEN});fast=foShow(x)}catch(e){}}
     fpT=setTimeout(step,fast?400:1500)};step()}
-function foShow(x){const el=$("#buzz");
+function foShow(x){updNow(x);const el=$("#buzz");
   if(!x||!x.active||!x.picked){if(!el.hidden){el.hidden=true;cancelAnimationFrame(fpRaf)}FP.rid=0;return false}
   if(x.rid!==FP.rid){FP={rid:x.rid,go:performance.now()+(+x.go_ms||0),lock:0,sent:false,order:[],mine:null};
     const T=G?.teams||[],tm=draft.team;
