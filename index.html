@@ -457,6 +457,7 @@ body.sv::before,body.sv::after{z-index:11}
  .jmar{padding:16px}
  .sv #jo .big{font-size:56px}
 }
+.awake{font-size:15px;color:var(--soft);margin:10px 0 0;line-height:1.4}
 @media(prefers-reduced-motion:reduce){.in{transition:none}.bulbs .b{animation:none!important}.lt,.logo.shine .lt::after,.sc.land .sn,.sc.land::before{animation:none!important}.ldr{transition:none!important}#xo svg{animation:none}.foc h2,.fpl,.fcd.pulse{animation:none!important}.fpl,.trn{transition:none!important}.joC,#joCount .jn.pop,.joC p .nw{animation:none!important}.sv .pcol,.sv .board.deal .tile .in,.tile.on .pv,.sv .pod.lead .sc::after,.sv .pod.win,.sv .pod.win .sc::after{animation:none!important}.clock.hurry b{animation:none}}
 </style>
 </head>
@@ -592,6 +593,7 @@ body.sv::before,body.sv::after{z-index:11}
   <div id="pdone" hidden>
    <p style="font-size:20px;font-weight:800;margin:8px 0">Thanks! Your answers are in.</p>
    <p class="hint" id="pdoneT"></p>
+    <p class="awake" id="awake" hidden></p>
    <div class="bar"><button class="btn ghost" id="pedit">Change my answers</button></div>
   </div>
  </div>
@@ -913,10 +915,10 @@ let TOKEN="";try{TOKEN=localStorage.getItem("tf-token")||""}catch(e){}
 if(!TOKEN){TOKEN=Array.from(crypto.getRandomValues(new Uint8Array(16)),b=>b.toString(16).padStart(2,"0")).join("");try{localStorage.setItem("tf-token",TOKEN)}catch(e){}}
 const hashCode=()=>(location.hash.match(/^#join-([A-Za-z]{4,6})$/)||[])[1]||"";
 const wantsJoin=()=>/^#join(-|$)/.test(location.hash);
-function showPlayer(){document.body.classList.add("player");$("#play").hidden=false;$("#jo").hidden=true;
+function showPlayer(){document.body.classList.add("player");setTimeout(stayAwake,0);$("#play").hidden=false;$("#jo").hidden=true;
   const c=hashCode();if(c){$("#jc").value=c.toUpperCase();join(c,false)}
   else{try{const l=localStorage.getItem("tf-last");if(l)$("#jc").value=l}catch(e){}}}
-function hidePlayer(){document.body.classList.remove("player");$("#play").hidden=true;clearInterval(gpoll)}
+function hidePlayer(){document.body.classList.remove("player");try{WL?.release()}catch(e){}WL=null;$("#play").hidden=true;clearInterval(gpoll)}
 async function join(c){
   c=String(c).toUpperCase().replace(/[^A-Z]/g,"");if(!c){$("#jerr").textContent="Type the code shown on the host's screen.";return}
   $("#jerr").textContent="Joining…";
@@ -937,7 +939,7 @@ function renderForm(){
   if(f&&f.startsWith("q_"))document.getElementById(f)?.focus();
   $("#af").querySelectorAll("input,button").forEach(x=>x.disabled=!open);
 }
-$("#jf").addEventListener("submit",e=>{e.preventDefault();join($("#jc").value)});
+$("#jf").addEventListener("submit",e=>{e.preventDefault();stayAwake();join($("#jc").value)});
 $("#af").addEventListener("input",e=>{const t=e.target;if(t.id==="pn")draft.name=t.value;else if(t.name==="team")draft.team=+t.value;else if(t.dataset.q){(draft.a[t.dataset.q]=draft.a[t.dataset.q]||["","",""])[+t.dataset.k]=t.value}});
 $("#af").addEventListener("change",e=>{if(e.target.name==="team")draft.team=+e.target.value});
 $("#af").addEventListener("submit",async e=>{e.preventDefault();
@@ -1049,6 +1051,17 @@ $("#bzb").addEventListener("pointerdown",async e=>{e.preventDefault();const now=
     if(r==="early"||r==="locked"){FP.sent=false;FP.lock=Math.max(FP.lock,performance.now()+(r==="early"?1000:400))}
     else if(r==="buzzed")FP.mine="buzzed";else if(r==="closed"){FP.sent=false}}catch(x){FP.sent=false}
   bzDraw()});
+
+
+/* ---------- keep player phones awake (Screen Wake Lock) ---------- */
+let WL=null;
+async function stayAwake(){if(!document.body.classList.contains("player"))return;const m=$("#awake");
+  if(!("wakeLock" in navigator)){m.hidden=false;m.textContent="Tip: keep this page open and turn your screen brightness up. If your screen goes dark, tap it to wake it. Your buzzer will still appear.";return}
+  if(WL&&!WL.released)return;
+  try{WL=await navigator.wakeLock.request("screen");m.hidden=false;m.textContent="Your screen will stay on. Keep this page open: it becomes your buzzer.";WL.addEventListener("release",()=>{WL=null})}
+  catch(e){m.hidden=false;m.textContent="Keep this page open: it becomes your buzzer. If your screen goes dark, tap it to wake it."}}
+document.addEventListener("visibilitychange",()=>{if(document.visibilityState==="visible")stayAwake()});
+["pointerdown","keydown"].forEach(ev=>addEventListener(ev,()=>{if(!WL)stayAwake()},{passive:true}));
 
 const start=d=>{let ls=null;try{ls=JSON.parse(localStorage.getItem(KEY))}catch(e){}S=valid(d)?d:valid(ls)?ls:sampleState();S.rounds.forEach(r=>{r.id=r.id||rid()});if(!SV)delete S.fo;render();if(!SV)connect()};
 start({});
