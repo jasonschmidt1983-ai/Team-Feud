@@ -7,7 +7,7 @@
 <meta name="claude:search" content="A game-show style team survey game for nine 'Top 3' questions, played on a lit marquee board. Players join from their phone with no sign-in. The host reveals answer tiles, adds strikes with a buzzer, banks round points to one of two to six teams and can show who gave each answer. Players scan a QR code or enter a short game code on their own device, pick a team and type their answers, which the host builds into the board; questions and team names are editable. Similar to a TV survey quiz show or team-building icebreaker.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Bungee&family=Archivo:wght@500;700;800&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Anton&family=Bungee&family=Archivo:wght@500;700;800&display=swap" rel="stylesheet">
 <style>
 /* VOICE occasion: a loud, warm office game night, shared on a video call
    IDEA a TV studio set: velvet curtain, marquee-bulb board, two contestant podiums
@@ -159,7 +159,7 @@ h1{margin:0}
 .xs i.on{background:var(--red);border-color:#fff;color:#fff}
 #xo{position:fixed;inset:0;display:none;align-items:center;justify-content:center;gap:2vmin;pointer-events:none;background:rgba(10,0,10,.35);z-index:9}
 #xo.show{display:flex}
-#xo svg{width:min(28vmin,200px);height:min(28vmin,200px);animation:pop .25s ease-out}
+#xo svg{width:min(28vmin,200px);height:min(28vmin,200px);animation:slam .2s cubic-bezier(.16,1,.3,1)}
 @keyframes pop{from{transform:scale(.4);opacity:0}}
 .keys{text-align:center;color:var(--soft);font-size:14px;padding:0 16px 28px}
 kbd{font:700 13px Archivo,sans-serif;background:var(--box);border:1px solid var(--line);border-radius:5px;padding:1px 6px;color:#fff}
@@ -265,7 +265,95 @@ body.player .top .tabs,body.player .top .tools,body.player .stage,body.player .k
 .qbar h2{font-size:38px}
 .bank b{font-size:56px}
 }
-@media(prefers-reduced-motion:reduce){.in{transition:none}.bulbs .b{animation:none!important}.lt,.logo.shine .lt::after,.sc.land .sn,.sc.land::before{animation:none!important}.ldr{transition:none!important}#xo svg{animation:none}.clock.hurry b{animation:none}}
+
+/* ================= Audience stage view (?view=stage) ================= */
+#vig{position:fixed;inset:0;pointer-events:none;z-index:8;opacity:0;background:radial-gradient(ellipse at center,transparent 45%,rgba(220,20,30,.55))}
+#vig.on{animation:vig .45s ease-out}
+@keyframes vig{0%{opacity:0}25%{opacity:1}100%{opacity:0}}
+.shake{animation:shake .15s linear}
+@keyframes shake{0%,100%{transform:none}20%{transform:translate(-9px,3px)}40%{transform:translate(8px,-4px)}60%{transform:translate(-6px,2px)}80%{transform:translate(5px,-2px)}}
+@keyframes slam{from{opacity:0;transform:scale(1.4)}to{opacity:1;transform:none}}
+.tile.on .pv{animation:pvpop .3s cubic-bezier(.16,1,.3,1) .3s backwards}
+@keyframes pvpop{from{opacity:0;transform:scale(.4)}to{opacity:1;transform:none}}
+.ldr svg{width:13px;height:13px;fill:currentColor;vertical-align:-2px;margin-right:4px}
+.pcol{display:contents}
+
+body.sv{height:100dvh;overflow:hidden;display:flex;flex-direction:column;background:
+ radial-gradient(ellipse 55% 40% at 50% 0,rgba(255,214,150,.13),transparent 70%),
+ radial-gradient(ellipse 90% 50% at 50% 115%,rgba(0,0,0,.85),transparent 70%),
+ repeating-linear-gradient(90deg,rgba(255,255,255,.022) 0 2px,transparent 2px 15px,rgba(0,0,0,.12) 15px 30px,transparent 30px 44px),
+ linear-gradient(#2a0712,#15040a 55%,#070103)}
+.sv .tabs,.sv .tools,.sv .note,.sv .ctrl,.sv .keys,.sv .pact,.sv .mem,.sv #bulbs,.sv .clock{display:none!important}
+.sv .top{justify-content:center;background:none;border:0;padding:24px 24px 0}
+.sv .logo{font-size:clamp(30px,3.4vw,52px)}
+.sv .stage{flex:1;min-height:0;width:100%;max-width:none;margin:0;padding:12px 24px 24px;display:grid;grid-template-columns:minmax(0,1fr) minmax(0,60%) minmax(0,1fr);grid-template-rows:minmax(0,1fr);column-gap:clamp(16px,2vw,40px);align-items:center}
+.sv .pods{display:contents}
+.sv .pcol{display:flex;flex-direction:column;justify-content:center;gap:28px;align-self:center;grid-row:1}
+.sv .pcol.L{grid-column:1;align-items:flex-end;animation:inL .6s cubic-bezier(.16,1,.3,1) .15s backwards}
+.sv .pcol.R{grid-column:3;align-items:flex-start;animation:inR .6s cubic-bezier(.16,1,.3,1) .15s backwards}
+@keyframes inL{from{opacity:0;transform:translateX(-90px)}}
+@keyframes inR{from{opacity:0;transform:translateX(90px)}}
+.sv .center{grid-column:2;grid-row:1;display:flex;flex-direction:column;justify-content:center;min-height:0;height:100%}
+.sv .mid{margin:14px 0}
+.sv .qbar h2{font-size:clamp(22px,2.4vw,40px)}
+.sv .frame{background:linear-gradient(#2b0a15,#120409);padding:14px;box-shadow:0 0 0 3px #d9a521,0 0 0 7px #1a0509,0 0 0 9px #8a5a06,0 20px 50px rgba(0,0,0,.6)}
+.sv .board{grid-template-columns:repeat(2,minmax(0,1fr));grid-auto-flow:column;grid-template-rows:repeat(4,auto)}
+.sv .tile{height:clamp(56px,11vh,128px);pointer-events:none}
+.sv .tile.blank{display:block}
+.sv .ans{font-size:clamp(16px,1.7vw,30px)}
+.sv .pv{min-width:clamp(56px,4.6vw,88px);font-size:clamp(22px,2vw,38px);text-shadow:none}
+.sv .num{width:clamp(70px,5vw,96px);height:clamp(40px,4.6vh,56px);font-size:clamp(22px,2vw,32px)}
+.sv .board.deal .tile .in{animation:deal .5s cubic-bezier(.16,1,.3,1) backwards;animation-delay:calc(var(--k)*70ms + .25s)}
+@keyframes deal{from{opacity:0;transform:rotateX(-100deg)}}
+
+/* chrome and gold score plate */
+.sv .pod{width:clamp(220px,15.5vw,330px);padding:7px;border:0;border-radius:20px;background:linear-gradient(150deg,#fff1bd,#d9a521 18%,#7d5004 46%,#f2cb55 72%,#94650a);box-shadow:0 14px 30px rgba(0,0,0,.55),inset 0 1px 0 rgba(255,255,255,.7)}
+.sv .pod.lead{box-shadow:0 14px 30px rgba(0,0,0,.55),0 0 0 3px var(--tc)}
+.sv .ph{margin:0;padding:10px 14px 8px;border-radius:14px 14px 4px 4px;justify-content:center}
+.sv .tn{font:400 clamp(22px,1.9vw,34px)/1.05 Anton,Impact,sans-serif;letter-spacing:.04em;text-transform:uppercase;text-align:center;pointer-events:none;padding:0}
+.sv .ph .star{display:none}
+.sv .prow{margin:5px 0 0;display:block}
+.sv .sc{display:block;border:0;border-radius:4px 4px 13px 13px;padding:.08em .15em .02em;min-width:0;background:linear-gradient(#1a060c,#0b0205)!important;box-shadow:inset 0 6px 14px rgba(0,0,0,.85),inset 0 0 0 2px rgba(0,0,0,.6),inset 0 -1px 0 rgba(255,255,255,.12);font:400 clamp(72px,8.4vw,150px)/1.12 Anton,Impact,sans-serif;font-variant-numeric:tabular-nums;color:var(--tc);text-shadow:0 3px 0 rgba(0,0,0,.7);text-align:center;letter-spacing:.03em}
+.sv .sc::after{top:0;bottom:0;left:0;right:auto;width:35%;height:auto;background:linear-gradient(100deg,transparent,rgba(255,255,255,.28),transparent);box-shadow:none;transform:translateX(-150%)}
+.sv .pod.lead .sc::after{animation:sweep 4s ease-in-out infinite 1s}
+.sv .pod.win .sc::after{animation:sweep1 .8s ease-out}
+@keyframes sweep{0%{transform:translateX(-150%)}22%,100%{transform:translateX(320%)}}
+@keyframes sweep1{from{transform:translateX(-150%)}to{transform:translateX(320%)}}
+.sv .pod.win{animation:winb .6s cubic-bezier(.34,1.56,.64,1)}
+@keyframes winb{0%{transform:scale(1)}35%{transform:scale(1.08)}100%{transform:scale(1)}}
+.sv .ldr{top:-16px;left:50%;right:auto;font-size:13px;padding:6px 12px 5px;background:#0b0205;transform:translate(-50%,4px) scale(.7)}
+.sv .pod.lead .ldr{transform:translate(-50%,0)}
+.sv #xo svg{width:min(36vmin,340px);height:min(36vmin,340px)}
+.sv .dl{font-size:clamp(28px,2.6vw,46px)}
+@media(max-width:760px){
+ body.sv{height:auto;min-height:100dvh;overflow:auto}
+ .sv .top{padding:16px 12px 0}
+ .sv .stage{display:flex;flex-direction:column;padding:10px 12px 0;gap:12px}
+ .sv .center{height:auto}
+ .sv .qbar{padding:10px 12px}
+ .sv .rn b{width:42px;height:42px;font-size:22px}
+ .sv .mid{margin:4px 0}
+ .sv .bank b{font-size:36px}
+ .sv .frame{padding:8px}
+ .sv .board{padding:8px;gap:8px}
+ .sv .tile{height:clamp(56px,calc((100dvh - 500px)/4),84px)}
+ .sv .ans{font-size:13px;padding-right:2px}
+ .sv .ans small{display:none}
+ .sv .pv{min-width:38px;font-size:18px;margin:5px}
+ .sv .num{width:52px;height:32px;font-size:18px}
+ .sv .pods{display:grid;grid-template-columns:1fr 1fr;gap:10px;position:sticky;bottom:0;z-index:5;margin:0 -12px;padding:16px 12px calc(12px + env(safe-area-inset-bottom));background:linear-gradient(rgba(7,1,3,0),#070103 22%)}
+ .sv .pcol{gap:10px;align-items:stretch!important}
+ .sv .pcol.L{grid-column:1}.sv .pcol.R{grid-column:2}
+ .sv .pcol.L{animation-name:inUp}.sv .pcol.R{animation-name:inUp}
+ @keyframes inUp{from{opacity:0;transform:translateY(40px)}}
+ .sv .pod{width:auto;padding:5px;border-radius:16px}
+ .sv .tn{font-size:18px}
+ .sv .ph{padding:14px 8px 6px}
+ .sv .ldr{top:-12px;font-size:10px;padding:4px 8px 3px}
+ .sv .pods{padding-top:22px}
+ .sv .sc{font-size:48px;line-height:1.15}
+}
+@media(prefers-reduced-motion:reduce){.in{transition:none}.bulbs .b{animation:none!important}.lt,.logo.shine .lt::after,.sc.land .sn,.sc.land::before{animation:none!important}.ldr{transition:none!important}#xo svg{animation:none}.sv .pcol,.sv .board.deal .tile .in,.tile.on .pv,.sv .pod.lead .sc::after,.sv .pod.win,.sv .pod.win .sc::after{animation:none!important}.clock.hurry b{animation:none}}
 </style>
 </head>
 <body>
@@ -273,6 +361,7 @@ body.player .top .tabs,body.player .top .tools,body.player .stage,body.player .k
   <h1 class="logo" id="logo"><span class="vh">Team Feud</span><span class="bulbs lbul" aria-hidden="true"><i><b class="lb b b0 e0"></b><b class="lb b b1 e1"></b><b class="lb b b2 e0"></b><b class="lb b b0 e1"></b><b class="lb b b1 e0"></b><b class="lb b b2 e1"></b><b class="lb b b0 e0"></b><b class="lb b b1 e1"></b><b class="lb b b2 e0"></b><b class="lb b b0 e1"></b><b class="lb b b1 e0"></b><b class="lb b b2 e1"></b></i><i><b class="lb b b0 e0"></b><b class="lb b b1 e1"></b><b class="lb b b2 e0"></b><b class="lb b b0 e1"></b><b class="lb b b1 e0"></b><b class="lb b b2 e1"></b><b class="lb b b0 e0"></b><b class="lb b b1 e1"></b><b class="lb b b2 e0"></b><b class="lb b b0 e1"></b><b class="lb b b1 e0"></b><b class="lb b b2 e1"></b></i></span><span class="lw1" aria-hidden="true"><span class="lt" style="--i:0" data-c="T">T</span><span class="lt" style="--i:1" data-c="E">E</span><span class="lt" style="--i:2" data-c="A">A</span><span class="lt" style="--i:3" data-c="M">M</span></span><span class="lw2" aria-hidden="true"><span class="lt" style="--i:4" data-c="F">F</span><span class="lt" style="--i:5" data-c="E">E</span><span class="lt" style="--i:6" data-c="U">U</span><span class="lt" style="--i:7" data-c="D">D</span></span></h1>
   <nav class="tabs" id="tabs" aria-label="Rounds"></nav>
   <div class="tools">
+    <a class="chip" id="stageBtn" href="?view=stage" target="tf-audience" style="display:inline-flex;align-items:center;text-decoration:none">Audience screen</a>
     <button class="chip" id="helpBtn" aria-haspopup="dialog">How it works</button>
     <button class="chip" id="codeBtn" hidden>Join code</button>
     <button class="chip" id="themeBtn" aria-pressed="false">Play theme</button>
@@ -282,6 +371,7 @@ body.player .top .tabs,body.player .top .tools,body.player .stage,body.player .k
 </header>
 <div class="note" id="note" hidden>These are sample answers so you can try the board. <button id="noteBtn">Open Host setup</button> and paste in your team's real responses before the game.</div>
 
+<div id="vig" aria-hidden="true"></div>
 <main class="stage">
   <section class="pods" id="pods" aria-label="Teams"></section>
   <section class="center">
@@ -400,6 +490,7 @@ body.player .top .tabs,body.player .top .tools,body.player .stage,body.player .k
 <script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
 <script>
 {
+const SV=new URLSearchParams(location.search).get("view")==="stage";if(SV){document.body.classList.add("sv");document.title="Team Feud: audience screen"}
 const QS=["Top 3 biscuits (chocolate biscuits acceptable)","Top 3 movies","Top 3 sports I wish I could be a pro in","Top 3 activities when it is a rainy day outside","Top 3 live acts I've seen (music / comedy / theatre)","Top 3 famous people I admire","Top 3 things that annoy me about other drivers","Top 3 birthday / Christmas present wish list","Top 3 holiday destinations (if money was no issue)"];
 const SAMPLE=[
 [["Tim Tam",9],["Monte Carlo",6],["Mint Slice",5],["Scotch Finger",4],["Iced VoVo",3],["Kingston",2]],
@@ -491,7 +582,7 @@ const buzz=()=>{if(S.sound){tone(98,.75,"sawtooth",0,.22);tone(104,.75,"square",
 let podKey="";
 const STAR='<svg class="star" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2l2.9 6.6 7.1.6-5.4 4.7 1.6 7-6.2-3.7-6.2 3.7 1.6-7L2 9.2l7.1-.6z"/></svg>';
 function renderPods(){const k=S.teams.length;if(k===podKey)return;podKey=k;
-  $("#pods").innerHTML=S.teams.map((tm,t)=>`<section class="pod" id="p${t}" style="--tc:${TC[t%TC.length]}"><span class="ldr" aria-hidden="true">Leading</span><div class="ph">${STAR}<input class="tn" id="n${t}" data-t="${t}" aria-label="Team ${t+1} name"></div><div class="prow"><div class="sc" id="s${t}"><b class="sn">0</b></div><div class="pact"><button class="ib" data-adj="${t},-1" aria-label="Take a point from team ${t+1}">−</button><button class="ib" data-adj="${t},1" aria-label="Give a point to team ${t+1}">+</button><button class="btn" id="aw${t}" data-aw="${t}">Award</button></div></div><p class="mem" id="m${t}"></p></section>`).join("")}
+  const H=S.teams.map((tm,t)=>`<section class="pod" id="p${t}" style="--tc:${TC[t%TC.length]}"><span class="ldr" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M3 18h18l-1.5-10-5 4L12 5l-2.5 7-5-4z"/></svg>Leading</span><div class="ph">${STAR}<input class="tn" id="n${t}" data-t="${t}" aria-label="Team ${t+1} name"></div><div class="prow"><div class="sc" id="s${t}"><b class="sn">0</b></div><div class="pact"><button class="ib" data-adj="${t},-1" aria-label="Take a point from team ${t+1}">−</button><button class="ib" data-adj="${t},1" aria-label="Give a point to team ${t+1}">+</button><button class="btn" id="aw${t}" data-aw="${t}">Award</button></div></div><p class="mem" id="m${t}"></p></section>`);$("#pods").innerHTML=SV?`<div class="pcol L">${H.filter((_,t)=>t%2===0).join("")}</div><div class="pcol R">${H.filter((_,t)=>t%2===1).join("")}</div>`:H.join("")}
 function renderTeams(){const L=$("#tlist");if(!L)return;L.innerHTML=S.teams.map((tm,t)=>`<div class="trow" style="--tc:${TC[t%TC.length]}"><i></i><input class="f2" id="tn${t}" data-tt="${t}" aria-label="Team ${t+1} name" value="${esc(tm.n)}" maxlength="24"><button class="ib" data-rmt="${t}" aria-label="Remove ${esc(tm.n)}"${S.teams.length<=2?" disabled":""}>×</button></div>`).join("");$("#addT").disabled=S.teams.length>=MAXT}
 function setTeamName(t,v){S.teams[t].n=v||`Team ${t+1}`;save();render();syncGame()}
 async function removeTeam(t){if(S.teams.length<=2)return;S.teams.splice(t,1);S.rounds.forEach(r=>{if(r.aw){if(r.aw.t===t)r.aw=null;else if(r.aw.t>t)r.aw.t--}});podKey="";save();render();renderTeams();syncGame(true);
@@ -508,14 +599,14 @@ function lights(c){BUL().forEach(sv=>{sv.classList.remove("chase","flash");void 
 function shine(){const l=$("#logo");if(!l)return;l.classList.remove("shine");void l.offsetWidth;l.classList.add("shine")}
 function setScore(t,v){const el=$("#s"+t),n=el.querySelector(".sn"),old=el.dataset.v===undefined?v:+el.dataset.v;el.dataset.v=v;cancelAnimationFrame(el._raf);
   if(old===v||calm()){n.textContent=v;return}
-  const from=+n.textContent||0,d=v-from,dur=Math.min(900,250+Math.abs(d)*30),t0=performance.now();
+  const from=+n.textContent||0,d=v-from,dur=600,t0=performance.now();
   const step=now=>{const q=Math.min(1,(now-t0)/dur);n.textContent=Math.round(from+d*(1-Math.pow(1-q,3)));if(q<1)el._raf=requestAnimationFrame(step);else{el.classList.remove("land");void el.offsetWidth;el.classList.add("land")}};
   el._raf=requestAnimationFrame(step);
   const pod=$("#p"+t),y=el.offsetTop+el.offsetHeight/2,f=document.createElement("span");
   f.className="dl"+(v<old?" neg":"");f.textContent=(v>old?"+":"−")+Math.abs(v-old);f.style.setProperty("--y",y+"px");f.setAttribute("aria-hidden","true");pod.append(f);setTimeout(()=>f.remove(),1100);
   if(v-old>=5){const c=document.createElement("span"),cols=[getComputedStyle(pod).getPropertyValue("--tc"),"#ffd23f","#fff"];c.className="cf";c.style.setProperty("--y",y+"px");c.setAttribute("aria-hidden","true");
     c.innerHTML=Array.from({length:18},(_,k)=>{const a=k/18*Math.PI*2+Math.random()*.3,r=50+Math.random()*50;return`<i style="--c:${cols[k%3]};--dx:${(Math.cos(a)*r).toFixed(0)}px;--dy:${(Math.sin(a)*r*.8-20).toFixed(0)}px;--r:${(Math.random()*540-270).toFixed(0)}deg"></i>`}).join("");
-    pod.append(c);setTimeout(()=>c.remove(),1000);shine()}}
+    pod.append(c);setTimeout(()=>c.remove(),1000);shine();pod.classList.remove("win");void pod.offsetWidth;pod.classList.add("win");setTimeout(()=>pod.classList.remove("win"),900)}}
 const frameRO=new ResizeObserver(drawBulbs);frameRO.observe($("#frame"));
 function renderBoard(){
   const r=R(),o=order(r),b=$("#board");
@@ -524,8 +615,8 @@ function renderBoard(){
     bkey=key;
     if(!o.length){b.innerHTML='<p class="empty">No answers yet for this round. <button data-open>Open Host setup</button> to add them.</p>'}
     else{b.style.setProperty("--rows",Math.ceil(o.length/2));
-      const slots=Math.max(4,o.length+o.length%2);b.style.setProperty("--rows",slots/2);
-      b.innerHTML=o.map((i,k)=>{const a=r.a[i];return `<button class="tile" data-i="${i}" aria-label="Answer ${k+1}"><span class="in"><span class="f"><b class="num">${k+1}</b></span><span class="bk"><span class="ans">${esc(a.t)}${a.w?`<small>${esc(a.w)}</small>`:""}</span><b class="pv">${+a.v||0}</b></span></span></button>`}).join("")+'<div class="tile blank" aria-hidden="true"><span class="in"><span class="f"></span></span></div>'.repeat(slots-o.length)}
+      const slots=SV?8:Math.max(4,o.length+o.length%2);if(SV){b.classList.remove("deal");void b.offsetWidth;b.classList.add("deal");clearTimeout(b._d);b._d=setTimeout(()=>b.classList.remove("deal"),1600)}b.style.setProperty("--rows",slots/2);
+      b.innerHTML=o.map((i,k)=>{const a=r.a[i];return `<button class="tile" style="--k:${k}" data-i="${i}" aria-label="Answer ${k+1}"><span class="in"><span class="f"><b class="num">${k+1}</b></span><span class="bk"><span class="ans">${esc(a.t)}${a.w?`<small>${esc(a.w)}</small>`:""}</span><b class="pv">${+a.v||0}</b></span></span></button>`}).join("")+Array.from({length:slots-o.length},(_,q)=>`<div class="tile blank" style="--k:${o.length+q}" aria-hidden="true"><span class="in"><span class="f"></span></span></div>`).join("")}
   }
   b.querySelectorAll(".tile").forEach(t=>{const on=r.rv.includes(+t.dataset.i);t.classList.toggle("on",on);t.setAttribute("aria-pressed",on)});
 }
@@ -601,7 +692,9 @@ function clockStop(quiet){cancelAnimationFrame(CLK.raf);clearTimeout(CLK.tick);c
 function clockEnd(){clockStop();const c=$("#clock");c.classList.remove("hurry");c.classList.add("done");lights("flash");$("#ctxt").textContent="TIME'S UP";$("#crg").style.strokeDasharray="0 100";buzz();
   CLK.hide=setTimeout(()=>{c.hidden=true;c.classList.remove("done")},3000)}
 $("#timer").onclick=()=>CLK.on?clockStop(true):clockStart();
-function strike(){if(CLK.on)clockStop(true);const r=R();r.x=Math.min(3,r.x+1);buzz();const xo=$("#xo");xo.innerHTML=XSVG.repeat(r.x);xo.classList.add("show");clearTimeout(xt);xt=setTimeout(()=>xo.classList.remove("show"),1100);save();render()}
+function showX(n){const xo=$("#xo");xo.innerHTML=XSVG.repeat(n);xo.classList.remove("show");void xo.offsetWidth;xo.classList.add("show");clearTimeout(xt);xt=setTimeout(()=>xo.classList.remove("show"),1100);
+  if(!calm()){const st=$(".stage"),v=$("#vig");[st,v].forEach(x=>x.classList.remove("shake","on"));void st.offsetWidth;st.classList.add("shake");v.classList.add("on");setTimeout(()=>{st.classList.remove("shake");v.classList.remove("on")},500)}}
+function strike(){if(CLK.on)clockStop(true);const r=R();r.x=Math.min(3,r.x+1);buzz();showX(r.x);save();render()}
 function award(t){const r=R();if(r.aw&&r.aw.t===t)r.aw=null;else{r.aw={t,p:bank(r)};ding();lights("flash")}save();render()}
 const norm=s=>s.toLowerCase().replace(/^the\s+/,"").replace(/[^a-z0-9]/g,"").replace(/s$/,"");
 function merge(list){const m=new Map();for(const a of list){const t=String(a.t).trim();if(!t)continue;const k=norm(t)||t;const e=m.get(k);if(e){e.v+=+a.v||0;const w=new Set([...e.w.split(", "),...String(a.w).split(", ")].map(s=>s.trim()).filter(Boolean));e.w=[...w].join(", ")}else m.set(k,{t,v:+a.v||0,w:String(a.w||"")})}return [...m.values()].sort((p,q)=>q.v-p.v)}
@@ -746,7 +839,7 @@ window.addEventListener("hashchange",()=>{if(wantsJoin())showPlayer();else{hideP
 const help=$("#help");
 $("#helpBtn").onclick=()=>{try{help.showModal()}catch(e){help.setAttribute("open","")}};
 help.addEventListener("close",()=>{try{localStorage.setItem("tf-help-seen","1")}catch(e){}if(help.returnValue==="setup")toggleSetup(true)});
-function connect(){if(wantsJoin())showPlayer();else{startPoll();renderLive();let seen=null;try{seen=localStorage.getItem("tf-help-seen")}catch(e){}if(!seen){try{help.showModal()}catch(e){}}}}
+function connect(){if(wantsJoin())showPlayer();else{startPoll();renderLive();let seen=null;try{seen=localStorage.getItem("tf-help-seen")}catch(e){}if(!seen&&!SV){try{help.showModal()}catch(e){}}}}
 $("#eq").addEventListener("input",e=>{R().q=e.target.value;touch()});
 $("#em").addEventListener("change",e=>{R().m=+e.target.value;touch()});
 $("#rows").addEventListener("input",e=>{const row=e.target.closest(".row");if(!row)return;const a=R().a[+row.dataset.i];
@@ -763,7 +856,7 @@ $("#blank").onclick=e=>arm(e.currentTarget,()=>{S.rounds.forEach(r=>{r.a=[];r.rv
 $("#samp").onclick=e=>arm(e.currentTarget,()=>{const t=S.teams.map(x=>x.n);S=sampleState();S.teams=t.map(n=>({n,adj:0}));bkey="";podKey="";save();render();renderEditor();$("#dmsg").textContent="Sample answers loaded."});
 
 document.addEventListener("keydown",e=>{
-  if(document.body.classList.contains("player")||$("#help").open||!$("#jo").hidden||e.target.closest("input,textarea,select")||e.ctrlKey||e.metaKey||e.altKey)return;
+  if(SV||document.body.classList.contains("player")||$("#help").open||!$("#jo").hidden||e.target.closest("input,textarea,select")||e.ctrlKey||e.metaKey||e.altKey)return;
   const k=e.key.toLowerCase();
   if(/^[1-8]$/.test(k)){const o=order(R()),i=o[+k-1];if(i!==undefined){e.preventDefault();reveal(i)}}
   else if(k==="x"){e.preventDefault();strike()}
@@ -773,8 +866,14 @@ document.addEventListener("keydown",e=>{
   else if(k==="arrowleft")setRound(S.round-1);
 });
 
-const start=d=>{let ls=null;try{ls=JSON.parse(localStorage.getItem(KEY))}catch(e){}S=valid(d)?d:valid(ls)?ls:sampleState();S.rounds.forEach(r=>{r.id=r.id||rid()});render();connect()};
+const start=d=>{let ls=null;try{ls=JSON.parse(localStorage.getItem(KEY))}catch(e){}S=valid(d)?d:valid(ls)?ls:sampleState();S.rounds.forEach(r=>{r.id=r.id||rid()});render();if(!SV)connect()};
 start({});
+if(SV){IDLE.pats=["ip2"];
+  addEventListener("storage",e=>{if(e.key!==KEY||!e.newValue)return;let n;try{n=JSON.parse(e.newValue)}catch(x){return}if(!valid(n))return;
+    const r0=S.round,x0=R().x,v0=R().rv.length;S=n;S.rounds.forEach(r=>{r.id=r.id||rid()});render();wake();
+    if(S.round!==r0){lights("chase");return}
+    if(R().x>x0)showX(R().x);
+    if(R().rv.length>v0)lights("chase")})}
 idleStart();
 }
 </script>
