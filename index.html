@@ -283,7 +283,7 @@ body.sv{height:100dvh;overflow:hidden;display:flex;flex-direction:column;backgro
  radial-gradient(ellipse 90% 50% at 50% 115%,rgba(0,0,0,.85),transparent 70%),
  repeating-linear-gradient(90deg,rgba(255,255,255,.022) 0 2px,transparent 2px 15px,rgba(0,0,0,.12) 15px 30px,transparent 30px 44px),
  linear-gradient(#2a0712,#15040a 55%,#070103)}
-.sv .tabs,.sv .tools,.sv .note,.sv .ctrl,.sv .keys,.sv .pact,.sv .mem,.sv #bulbs,.sv .clock{display:none!important}
+.sv .tabs,.sv .tools,.sv .note,.sv .ctrl,.sv .keys,.sv .pact,.sv .mem,.sv .clock{display:none!important}
 .sv .top{justify-content:center;background:none;border:0;padding:24px 24px 0}
 .sv .logo{font-size:clamp(30px,3.4vw,52px)}
 .sv .stage{flex:1;min-height:0;width:100%;max-width:none;margin:0;padding:12px 24px 24px;display:grid;grid-template-columns:minmax(0,1fr) minmax(0,60%) minmax(0,1fr);grid-template-rows:minmax(0,1fr);column-gap:clamp(16px,2vw,40px);align-items:center}
@@ -400,7 +400,64 @@ body.sv{height:100dvh;overflow:hidden;display:flex;flex-direction:column;backgro
 .sv #jo{z-index:9;background:radial-gradient(ellipse 55% 40% at 50% 0,rgba(255,214,150,.13),transparent 70%),linear-gradient(#2a0712,#15040a 55%,#070103)}
 .sv #jo .joBar{display:none}
 .sv #jo .big{box-shadow:inset 0 0 0 4px var(--gold),0 0 0 3px #8a5a06}
-@media(prefers-reduced-motion:reduce){.in{transition:none}.bulbs .b{animation:none!important}.lt,.logo.shine .lt::after,.sc.land .sn,.sc.land::before{animation:none!important}.ldr{transition:none!important}#xo svg{animation:none}.foc h2,.fpl,.fcd.pulse{animation:none!important}.fpl,.trn{transition:none!important}.joC{animation:none!important}.sv .pcol,.sv .board.deal .tile .in,.tile.on .pv,.sv .pod.lead .sc::after,.sv .pod.win,.sv .pod.win .sc::after{animation:none!important}.clock.hurry b{animation:none}}
+
+/* ===== Audience screen: full show dressing ===== */
+body.sv{background:
+ conic-gradient(from 150deg at 18% -8%,transparent 0deg,rgba(255,226,160,.10) 8deg,rgba(255,226,160,.05) 18deg,transparent 26deg),
+ conic-gradient(from 184deg at 82% -8%,transparent 0deg,rgba(255,226,160,.05) 8deg,rgba(255,226,160,.10) 18deg,transparent 26deg),
+ radial-gradient(ellipse 55% 40% at 50% 0,rgba(255,214,150,.14),transparent 70%),
+ radial-gradient(ellipse 90% 50% at 50% 115%,rgba(0,0,0,.85),transparent 70%),
+ repeating-linear-gradient(90deg,rgba(255,255,255,.022) 0 2px,transparent 2px 15px,rgba(0,0,0,.12) 15px 30px,transparent 30px 44px),
+ linear-gradient(#2a0712,#15040a 55%,#070103)}
+body.sv::before,body.sv::after{content:"";position:fixed;top:0;bottom:0;width:clamp(28px,5.5vw,110px);z-index:0;pointer-events:none;
+ background:linear-gradient(90deg,rgba(0,0,0,.55),transparent 40%,rgba(0,0,0,.35) 60%,transparent),repeating-linear-gradient(90deg,#5c0b22 0 14px,#7a1430 14px 24px,#4a0819 24px 36px);box-shadow:0 0 40px rgba(0,0,0,.7)}
+body.sv::before{left:0;border-right:3px solid #8a5a06}
+body.sv::after{right:0;transform:scaleX(-1);border-right:3px solid #8a5a06}
+.sv .top{position:relative;z-index:1}
+.sv .top::before{content:"";position:fixed;left:0;right:0;top:0;height:26px;z-index:0;pointer-events:none;
+ background:radial-gradient(circle at 50% 0,#6a0f28 0 62%,#8a5a06 63% 66%,transparent 67%) 0 0/56px 26px repeat-x;filter:drop-shadow(0 4px 6px rgba(0,0,0,.6))}
+.sv .stage{position:relative;z-index:1;padding-left:clamp(36px,6.5vw,130px);padding-right:clamp(36px,6.5vw,130px)}
+.sv .frame{padding:22px;background:radial-gradient(ellipse at 50% 0,#3a0d1c,#120409 70%)}
+.sv .bank{background:linear-gradient(#1a060c,#0b0205);border:0;box-shadow:0 0 0 3px #d9a521,0 0 0 6px #1a0509,0 0 0 8px #8a5a06,0 12px 26px rgba(0,0,0,.55)}
+.sv .bank b{font-size:clamp(44px,4.4vw,72px)}
+/* lobby: shared by host join screen and audience */
+.joIn{width:min(100%,1100px)}
+.joLogo{display:none}
+.jmar{position:relative;padding:26px 34px;border-radius:26px;background:radial-gradient(ellipse at 50% 0,#3a0d1c,#120409 75%);box-shadow:0 0 0 3px #d9a521,0 0 0 7px #1a0509,0 0 0 9px #8a5a06,0 20px 50px rgba(0,0,0,.6);width:fit-content;margin:18px auto}
+.jbul{position:absolute;inset:0;padding:8px 18px;z-index:0}
+.jmar>*:not(.jbul){position:relative;z-index:1}
+.jsteps{list-style:none;display:flex;flex-wrap:wrap;justify-content:center;gap:10px 22px;margin:14px 0 4px;padding:0;counter-reset:j}
+.jsteps li{display:flex;align-items:center;gap:10px;font-weight:800;font-size:clamp(15px,1.5vw,20px);counter-increment:j}
+.jsteps li::before{content:counter(j);display:grid;place-items:center;width:34px;height:34px;flex:none;border-radius:50%;background:var(--gold);color:var(--box);font:18px/1 Bungee,sans-serif;box-shadow:inset 0 -3px 0 rgba(0,0,0,.2)}
+#joCount .jn{display:inline-block;font:400 1.6em/1 Anton,Impact,sans-serif;color:var(--gold);vertical-align:-.12em;margin-right:4px}
+#joCount .jn.pop{animation:land .3s cubic-bezier(.16,1,.3,1)}
+.joC p .nw{display:inline-block;animation:drop .3s cubic-bezier(.16,1,.3,1) backwards;color:var(--gold)}
+.sv .joLogo{display:none}
+body.sv::before,body.sv::after{z-index:11}
+.sv .top{z-index:12;pointer-events:none}
+.sv #jo{padding:clamp(150px,15vh,190px) clamp(40px,7vw,140px) 24px;background:
+ conic-gradient(from 150deg at 18% -8%,transparent 0deg,rgba(255,226,160,.10) 8deg,rgba(255,226,160,.05) 18deg,transparent 26deg),
+ conic-gradient(from 184deg at 82% -8%,transparent 0deg,rgba(255,226,160,.05) 8deg,rgba(255,226,160,.10) 18deg,transparent 26deg),
+ radial-gradient(ellipse 55% 40% at 50% 0,rgba(255,214,150,.14),transparent 70%),linear-gradient(#2a0712,#15040a 55%,#070103)}
+.sv #jo{overflow:auto;align-items:start}
+.sv #jo .joH{font-size:clamp(20px,2vw,30px)}
+.sv #jo .big{font-size:clamp(80px,9vw,170px)}
+.sv #jo .qr{padding:16px}
+.sv #jo .qr img,.sv #jo .qr canvas{width:clamp(200px,19vw,340px)!important;height:auto!important}
+@media(max-width:760px){
+ body.sv::before,body.sv::after{width:14px}
+ .sv .top::before{height:16px;background-size:34px 16px}
+ .sv .stage{padding-left:18px;padding-right:18px}
+ .sv .frame{padding:18px}
+ .sv .board{padding:6px;gap:6px}
+ .sv .tile{height:clamp(52px,calc((100dvh - 560px)/4),80px)}
+ .sv .bank b{font-size:34px}
+ .sv .bank{padding:6px 18px}
+ .sv #jo{padding:120px 22px 20px}
+ .jmar{padding:16px}
+ .sv #jo .big{font-size:56px}
+}
+@media(prefers-reduced-motion:reduce){.in{transition:none}.bulbs .b{animation:none!important}.lt,.logo.shine .lt::after,.sc.land .sn,.sc.land::before{animation:none!important}.ldr{transition:none!important}#xo svg{animation:none}.foc h2,.fpl,.fcd.pulse{animation:none!important}.fpl,.trn{transition:none!important}.joC,#joCount .jn.pop,.joC p .nw{animation:none!important}.sv .pcol,.sv .board.deal .tile .in,.tile.on .pv,.sv .pod.lead .sc::after,.sv .pod.win,.sv .pod.win .sc::after{animation:none!important}.clock.hurry b{animation:none}}
 </style>
 </head>
 <body>
@@ -505,9 +562,11 @@ body.sv{height:100dvh;overflow:hidden;display:flex;flex-direction:column;backgro
   <div class="bar"><button class="btn gold" value="setup" id="helpSetup">Open Host setup</button><button class="btn ghost" value="close">Got it</button></div>
  </form>
 </dialog>
-<div id="jo" hidden role="dialog" aria-label="Join code"><div>
-  <p>Scan to join, or open the game link and enter the code</p>
-  <div class="jrow"><div class="qr" id="joQr" aria-label="QR code to join the game"></div><div class="big" id="joCode"></div></div>
+<div id="jo" hidden role="dialog" aria-label="Join code"><div class="joIn">
+  <div class="joLogo" id="joLogo" aria-hidden="true"></div>
+  <p class="joH">Scan to join, or open the game link and enter the code</p>
+  <div class="jrow jmar"><span class="bulbs lbul jbul" aria-hidden="true"><i><b class="lb b b0 e0"></b><b class="lb b b1 e1"></b><b class="lb b b2 e0"></b><b class="lb b b0 e1"></b><b class="lb b b1 e0"></b><b class="lb b b2 e1"></b><b class="lb b b0 e0"></b><b class="lb b b1 e1"></b><b class="lb b b2 e0"></b><b class="lb b b0 e1"></b><b class="lb b b1 e0"></b><b class="lb b b2 e1"></b><b class="lb b b0 e0"></b><b class="lb b b1 e1"></b><b class="lb b b2 e0"></b><b class="lb b b0 e1"></b><b class="lb b b1 e0"></b><b class="lb b b2 e1"></b><b class="lb b b0 e0"></b><b class="lb b b1 e1"></b><b class="lb b b2 e0"></b><b class="lb b b0 e1"></b></i><i><b class="lb b b0 e1"></b><b class="lb b b1 e0"></b><b class="lb b b2 e1"></b><b class="lb b b0 e0"></b><b class="lb b b1 e1"></b><b class="lb b b2 e0"></b><b class="lb b b0 e1"></b><b class="lb b b1 e0"></b><b class="lb b b2 e1"></b><b class="lb b b0 e0"></b><b class="lb b b1 e1"></b><b class="lb b b2 e0"></b><b class="lb b b0 e1"></b><b class="lb b b1 e0"></b><b class="lb b b2 e1"></b><b class="lb b b0 e0"></b><b class="lb b b1 e1"></b><b class="lb b b2 e0"></b><b class="lb b b0 e1"></b><b class="lb b b1 e0"></b><b class="lb b b2 e1"></b><b class="lb b b0 e0"></b></i></span><div class="qr" id="joQr" aria-label="QR code to join the game"></div><div class="big" id="joCode"></div></div>
+  <ol class="jsteps"><li>Scan the code or open the link</li><li>Type your name and pick a team</li><li>Answer the questions</li></ol>
   <p class="jlink" id="joLink"></p>
   <p id="joCount">Nobody has joined yet</p>
   <div class="joT" id="joTeams"></div>
@@ -798,7 +857,7 @@ async function rpc(fn,args){const r=await fetch(SB+fn,{method:"POST",headers:{ap
 const CH="ABCDEFGHJKLMNPQRSTUVWXYZ";
 const GAME_URL=location.href.split("#")[0].split("?")[0];
 const joinUrl=c=>GAME_URL+"#join-"+c;
-let qrFor="",pollT=null,respKey="";
+let joN=0,joSeen=new Set(),qrFor="",pollT=null,respKey="";
 
 /* ---------- live answers: host ---------- */
 const gameQ=()=>S.rounds.map(r=>({id:r.id,q:r.q}));
@@ -828,8 +887,9 @@ function build(){
 function renderJo(){$("#joCode").textContent=S.live||"";
   if(S.live&&qrFor!==S.live){const q=$("#joQr");q.innerHTML="";try{new QRCode(q,{text:joinUrl(S.live),width:520,height:520,correctLevel:QRCode.CorrectLevel.M});qrFor=S.live}catch(e){}}
   $("#joLink").textContent=S.live?joinUrl(S.live):"";
-  const n=RESP.length;$("#joCount").textContent=!S.live?"":S.open===false?"Answers are closed.":n?`${n} ${n===1?"person has":"people have"} joined`:"Nobody has joined yet";
-  $("#joTeams").innerHTML=n?S.teams.map((tm,t)=>{const ps=RESP.filter(p=>p.team===t);return `<div class="joC" style="--tc:${TC[t%TC.length]}"><b>${esc(tm.n)} <span>${ps.length}</span></b><p>${ps.map(p=>esc(p.name)).join(", ")||"&nbsp;"}</p></div>`}).join(""):""}
+  const n=RESP.length,jc=$("#joCount");jc.innerHTML=!S.live?"":S.open===false?"Answers are closed.":n?`<b class="jn${n>joN?" pop":""}">${n}</b> ${n===1?"person has":"people have"} joined`:"Waiting for the first player…";joN=n;
+  $("#joTeams").innerHTML=n?S.teams.map((tm,t)=>{const ps=RESP.filter(p=>p.team===t);return `<div class="joC" style="--tc:${TC[t%TC.length]}"><b>${esc(tm.n)} <span>${ps.length}</span></b><p>${ps.map(p=>`<span class="${joSeen.has(p.id)?"":"nw"}">${esc(p.name)}</span>`).join(", ")||"&nbsp;"}</p></div>`}).join(""):"";RESP.forEach(p=>joSeen.add(p.id));
+  const jl=$("#joLogo");if(jl&&!jl.dataset.done&&$("#logo")){jl.innerHTML=$("#logo").outerHTML.replace(' id="logo"',"").replace(/<span class="vh">.*?<\/span>/,"");jl.dataset.done=1}}
 $("#live").addEventListener("click",async e=>{
   const b=e.target.closest("button");if(!b)return;const m=$("#lmsg");
   try{
@@ -992,7 +1052,7 @@ $("#bzb").addEventListener("pointerdown",async e=>{e.preventDefault();const now=
 
 const start=d=>{let ls=null;try{ls=JSON.parse(localStorage.getItem(KEY))}catch(e){}S=valid(d)?d:valid(ls)?ls:sampleState();S.rounds.forEach(r=>{r.id=r.id||rid()});if(!SV)delete S.fo;render();if(!SV)connect()};
 start({});
-if(SV){IDLE.pats=["ip2"];
+if(SV){
   addEventListener("storage",e=>{if(e.key!==KEY||!e.newValue)return;let n;try{n=JSON.parse(e.newValue)}catch(x){return}if(!valid(n))return;
     const r0=S.round,x0=R().x,v0=R().rv.length;S=n;S.rounds.forEach(r=>{r.id=r.id||rid()});render();wake();
     if(S.round!==r0){lights("chase");return}
