@@ -85,6 +85,22 @@ h1{margin:0}
 .bulbs .gl{fill:#ffc93a;opacity:.45}
 .bulbs .sk{fill:#3a1606}
 .bulbs .bu{fill:url(#bulbG)}
+.bulbs .b{transition:opacity .06s linear}
+/* idle shows: marquee, chase, twinkle. They rotate, then settle after 45s with no action */
+.bulbs.ip1 .b{animation:blink 1.1s steps(1) infinite}
+.bulbs.ip1 .e1{animation-delay:-.55s}
+.bulbs.ip2 .b{animation:run 1.2s steps(1) infinite}
+.bulbs.ip2 .b1{animation-delay:.4s}
+.bulbs.ip2 .b2{animation-delay:.8s}
+@keyframes run{0%{opacity:1}34%,100%{opacity:.2}}
+.bulbs.ip3 .b{animation:twinkle 1.6s ease-in-out infinite}
+.bulbs.ip3 .b1{animation-duration:2.1s}
+.bulbs.ip3 .b2{animation-duration:1.3s}
+.bulbs.ip3 .e1{animation-delay:-.7s}
+@keyframes twinkle{50%{opacity:.25}}
+/* timer: bulbs swap on every tick, faster as time runs out, red for the last 5 seconds */
+.bulbs[data-tk="0"] .e1,.bulbs[data-tk="1"] .e0{opacity:.15}
+.bulbs.hot .bu,.bulbs.hot .gl{fill:#ff4a3d}
 .bulbs.chase .b{animation:blink .3s steps(1) 4}
 .bulbs.chase .b1{animation-delay:.1s}
 .bulbs.chase .b2{animation-delay:.2s}
@@ -525,14 +541,22 @@ function clockDraw(){const left=Math.max(0,CLK.dur-(performance.now()-CLK.t0)),f
   $("#crg").style.strokeDasharray=`${f*100} 100`;$("#crg").style.strokeDashoffset=`${-(1-f)*100}`;$("#chand").style.transform=`rotate(${(1-f)*360}deg)`;
   $("#ctxt").textContent=Math.ceil(left/1000);$("#clock").classList.toggle("hurry",left<=5000);
   if(left<=0){clockEnd(true);return}CLK.raf=requestAnimationFrame(clockDraw)}
-function clockTick(){if(!CLK.on)return;const left=CLK.dur-(performance.now()-CLK.t0);if(left<=0)return;
+const IDLE={pats:["ip1","ip2","ip3"],k:0,rot:0,end:0,on:false},calm=()=>matchMedia("(prefers-reduced-motion: reduce)").matches;
+function idleStop(){const sv=$("#bulbs");sv.classList.remove(...IDLE.pats);clearInterval(IDLE.rot);clearTimeout(IDLE.end);IDLE.on=false}
+function idleStart(){idleStop();if(CLK.on||calm())return;const sv=$("#bulbs"),set=()=>{sv.classList.remove(...IDLE.pats);sv.classList.add(IDLE.pats[IDLE.k++%IDLE.pats.length])};
+  set();IDLE.on=true;IDLE.rot=setInterval(set,8000);IDLE.end=setTimeout(idleStop,45000)}
+function wake(){if(CLK.on)return;if(IDLE.on){clearTimeout(IDLE.end);IDLE.end=setTimeout(idleStop,45000)}else idleStart()}
+["pointerdown","keydown"].forEach(e=>addEventListener(e,wake,{passive:true}));
+function beat(left){const sv=$("#bulbs");if(calm())return;CLK.n=(CLK.n||0)+1;sv.dataset.tk=CLK.n%2;sv.classList.toggle("hot",left<=5000)}
+function beatOff(){const sv=$("#bulbs");delete sv.dataset.tk;sv.classList.remove("hot")}
+function clockTick(){if(!CLK.on)return;const left=CLK.dur-(performance.now()-CLK.t0);if(left<=0)return;beat(left);
   if(S.sound){const hi=Math.floor((performance.now()-CLK.t0)/tickGap(left))%2;tone(hi?1900:1400,.035,"square",0,left<=5000?.11:.07)}
   CLK.tick=setTimeout(clockTick,tickGap(left))}
-function clockStart(){clockStop(true);THEME.stop();CLK.on=true;CLK.t0=performance.now();const c=$("#clock");c.hidden=false;c.classList.remove("done","hurry");
+function clockStart(){clockStop(true);THEME.stop();idleStop();CLK.n=0;CLK.on=true;CLK.t0=performance.now();const c=$("#clock");c.hidden=false;c.classList.remove("done","hurry");
   $("#timer").textContent="Stop timer";$("#timer").setAttribute("aria-pressed","true");clockTick();clockDraw()}
-function clockStop(quiet){cancelAnimationFrame(CLK.raf);clearTimeout(CLK.tick);clearTimeout(CLK.hide);CLK.on=false;
+function clockStop(quiet){cancelAnimationFrame(CLK.raf);clearTimeout(CLK.tick);clearTimeout(CLK.hide);CLK.on=false;beatOff();setTimeout(wake,0);
   $("#timer").textContent="15s timer";$("#timer").setAttribute("aria-pressed","false");if(quiet)$("#clock").hidden=true}
-function clockEnd(){clockStop();const c=$("#clock");c.classList.remove("hurry");c.classList.add("done");$("#ctxt").textContent="TIME'S UP";$("#crg").style.strokeDasharray="0 100";buzz();
+function clockEnd(){clockStop();const c=$("#clock");c.classList.remove("hurry");c.classList.add("done");lights("flash");$("#ctxt").textContent="TIME'S UP";$("#crg").style.strokeDasharray="0 100";buzz();
   CLK.hide=setTimeout(()=>{c.hidden=true;c.classList.remove("done")},3000)}
 $("#timer").onclick=()=>CLK.on?clockStop(true):clockStart();
 function strike(){if(CLK.on)clockStop(true);const r=R();r.x=Math.min(3,r.x+1);buzz();const xo=$("#xo");xo.innerHTML=XSVG.repeat(r.x);xo.classList.add("show");clearTimeout(xt);xt=setTimeout(()=>xo.classList.remove("show"),1100);save();render()}
@@ -709,6 +733,7 @@ document.addEventListener("keydown",e=>{
 
 const start=d=>{let ls=null;try{ls=JSON.parse(localStorage.getItem(KEY))}catch(e){}S=valid(d)?d:valid(ls)?ls:sampleState();S.rounds.forEach(r=>{r.id=r.id||rid()});render();connect()};
 start({});
+idleStart();
 }
 </script>
 </body>
