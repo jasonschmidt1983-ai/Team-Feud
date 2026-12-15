@@ -336,12 +336,12 @@ body.sv{height:100dvh;overflow:hidden;display:flex;flex-direction:column;backgro
  .sv .bank b{font-size:36px}
  .sv .frame{padding:8px}
  .sv .board{padding:8px;gap:8px}
- .sv .tile{height:clamp(56px,calc((100dvh - 500px)/4),84px)}
+ .sv .tile{height:clamp(56px,calc((100dvh - 512px)/4),84px)}
  .sv .ans{font-size:13px;padding-right:2px}
  .sv .ans small{display:none}
  .sv .pv{min-width:38px;font-size:18px;margin:5px}
  .sv .num{width:52px;height:32px;font-size:18px}
- .sv .pods{display:grid;grid-template-columns:1fr 1fr;gap:10px;position:sticky;bottom:0;z-index:5;margin:0 -12px;padding:16px 12px calc(12px + env(safe-area-inset-bottom));background:linear-gradient(rgba(7,1,3,0),#070103 22%)}
+ .sv .pods{display:grid;grid-template-columns:1fr 1fr;gap:10px;position:sticky;bottom:0;z-index:5;margin:0 -12px;padding:16px 12px calc(22px + env(safe-area-inset-bottom));background:linear-gradient(rgba(7,1,3,0),#070103 22%)}
  .sv .pcol{gap:10px;align-items:stretch!important}
  .sv .pcol.L{grid-column:1}.sv .pcol.R{grid-column:2}
  .sv .pcol.L{animation-name:inUp}.sv .pcol.R{animation-name:inUp}
